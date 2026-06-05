@@ -435,8 +435,15 @@
     return all[0];
   }
 
+  // Public helper: all activities available for a given homeRoom
+  window.getCharActivities = function(homeRoom) {
+    const home = HOME_ACTIVITIES[homeRoom] || [];
+    return [...home, ...CROSS_ROOM_ACTIVITIES];
+  };
+
   // ── CHARACTER OBJECTS ─────────────────────────────────────────
   let characters = [];
+  window.behaviorCharacters = characters;
 
   function initCharacters() {
     CHAR_DEFS.forEach((def, i) => {
@@ -479,6 +486,8 @@
         state: "idle",
         waitUntil: 0,
         distMoved: 0,
+        activityQueue: [],
+        currentActivity: null,
         // stagger first activity so they don't all leave at once
         nextActivity:
           performance.now() + 3000 + i * 5000 + Math.random() * 4000,
@@ -521,7 +530,8 @@
           c.nextIdleParticle = now + 2200 + Math.random() * 800;
         }
         if (now < c.nextActivity) continue;
-        const act = pickActivity(c.def);
+        const act = c.activityQueue.length ? c.activityQueue.shift() : pickActivity(c.def);
+        c.currentActivity = act;
         c.waypoints =
           act.isSleep || act.isDesk
             ? buildHomeWaypoints(c.def, act)
@@ -539,8 +549,12 @@
       // ── moving toward next waypoint ───────────────────────────
       if (c.state === "moving") {
         if (c.wpIdx >= c.waypoints.length) {
+          c.currentActivity = null;
           c.state = "idle";
-          c.nextActivity = now + 9000 + Math.random() * 18000;
+          // if there's something queued, start it soon; otherwise random break
+          c.nextActivity = c.activityQueue.length
+            ? now + 1000
+            : now + 9000 + Math.random() * 18000;
           continue;
         }
 

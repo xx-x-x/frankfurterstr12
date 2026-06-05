@@ -431,6 +431,118 @@ body.crosshair {
   color: #ffc940;
 }
 
+/* ── activity queue section inside resident cards ─────────── */
+.rc-act-section {
+  margin-top: 0.8rem;
+  border-top: 1px solid #2a2a26;
+  padding-top: 0.6rem;
+  text-align: left;
+}
+.rc-act-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 0.4rem;
+}
+.rc-act-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.rc-act-dot.busy {
+  background: #c8b89a;
+  box-shadow: 0 0 4px #c8b89a88;
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+.rc-act-dot.idle {
+  background: #3a3a36;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.rc-act-now {
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  color: #a09070;
+  text-transform: lowercase;
+}
+.rc-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 0.4rem;
+}
+.rc-queue-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(200, 184, 154, 0.06);
+  border: 1px solid #2e2e2a;
+  padding: 3px 6px;
+}
+.rc-queue-num {
+  font-size: 0.52rem;
+  color: #5a5a50;
+  letter-spacing: 0.08em;
+  min-width: 10px;
+}
+.rc-queue-name {
+  flex: 1;
+  font-size: 0.58rem;
+  color: #c8b89a;
+  letter-spacing: 0.06em;
+}
+.rc-queue-rm {
+  background: none;
+  border: none;
+  color: #5a5a50;
+  cursor: pointer;
+  font-size: 0.55rem;
+  padding: 0 2px;
+  line-height: 1;
+  font-family: "DM Mono", monospace;
+}
+.rc-queue-rm:hover {
+  color: #c8604a;
+}
+.rc-act-add-row {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.rc-act-select {
+  flex: 1;
+  background: #1a1a18;
+  border: 1px solid #3a3a36;
+  color: #a09070;
+  font-family: "DM Mono", monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.06em;
+  padding: 3px 5px;
+  cursor: pointer;
+  appearance: none;
+}
+.rc-act-select:focus {
+  outline: none;
+  border-color: #c8b89a;
+}
+.rc-act-add-btn {
+  background: rgba(200, 184, 154, 0.1);
+  border: 1px solid #3a3a36;
+  color: #c8b89a;
+  font-family: "DM Mono", monospace;
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 2px 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.rc-act-add-btn:hover {
+  background: rgba(200, 184, 154, 0.2);
+}
+
 #config-panel {
   position: fixed;
   left: 1.4rem;
