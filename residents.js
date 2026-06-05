@@ -177,10 +177,15 @@ function buildResidentsGrid() {
     card.dataset.corner = CORNER_ORDER[idx] || 'tl';
 
     const avatar = room.photo
-      ? `<img class="rc-photo-sm" src="${room.photo}" alt="${room.resident}">`
-      : `<span class="rc-emoji-sm">${room.emoji}</span>`;
+      ? `<img class="rc-photo-sm rc-stalkable" src="${room.photo}" alt="${room.resident}" title="Folgen">`
+      : `<span class="rc-emoji-sm rc-stalkable" title="Folgen">${room.emoji}</span>`;
 
     card.innerHTML = `<div class="rc-head">${avatar}<span class="rc-name">${room.resident}</span></div>`;
+    card.querySelector('.rc-stalkable').addEventListener('click', e => {
+      e.stopPropagation();
+      if (typeof startStalk === 'function') startStalk(room.id);
+      document.getElementById('residents-overlay').classList.remove('active');
+    });
 
     buildQueueSection(room, card, CORNER_ORDER[idx] || 'tl');
     residentsGrid.appendChild(card);

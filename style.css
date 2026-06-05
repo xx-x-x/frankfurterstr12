@@ -349,6 +349,11 @@ body.crosshair {
   line-height: 1;
   flex-shrink: 0;
 }
+.rc-stalkable {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.rc-stalkable:hover { opacity: 0.7; }
 .rc-photo-sm {
   width: 32px;
   height: 32px;
