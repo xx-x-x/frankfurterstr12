@@ -157,6 +157,12 @@ body.crosshair {
   stroke-linecap: round;
   pointer-events: none;
 }
+.window-panel {
+  pointer-events: none;
+}
+.window-g:hover .window-panel {
+  fill: #b8eafb;
+}
 
 .deletable {
   cursor: pointer;

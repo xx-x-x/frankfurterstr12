@@ -286,22 +286,85 @@ function renderDoors(){
 function renderWindows(){
   winsGrp.innerHTML = '';
   WINDOWS.forEach((win, i) => {
+    if (win.open === undefined) win.open = false;
+
     const g = ns('g');
-    g.classList.add('deletable');
-    g.addEventListener('click', () => {
-      if (configMode && activeTab === 'windows'){ WINDOWS.splice(i,1); renderWindows(); }
-    });
+    g.classList.add('window-g');
+
+    const dx = win.b.x - win.a.x, dy = win.b.y - win.a.y;
+    const len = Math.sqrt(dx*dx + dy*dy);
+    if (len === 0) { winsGrp.appendChild(g); return; }
+
+    const hinge     = win.a;
+    const baseAngle = Math.atan2(dy, dx) * 180 / Math.PI; // angle along wall
+
+    // detect which 90° direction faces into a room
+    const mx = (win.a.x + win.b.x) / 2, my = (win.a.y + win.b.y) / 2;
+    const px = -dy / len, py = dx / len;
+    const inward = (typeof _ptInPoly === 'function' &&
+      ROOMS.some(r => r.points.length >= 3 && _ptInPoly({ x: mx + px*6, y: my + py*6 }, r.points)))
+      ? 1 : -1;
+
+    const closedAngle = baseAngle;            // pane lies flat in wall frame
+    const openAngle   = baseAngle + inward * 90; // pane swings 90° into room
+
+    const t = 2.5, ov = 1; // pane thickness + overlap
+
+    if (configMode && activeTab === 'windows') {
+      g.classList.add('deletable');
+      g.addEventListener('click', () => { WINDOWS.splice(i, 1); renderWindows(); });
+    } else if (!configMode) {
+      g.style.cursor = 'pointer';
+      g.addEventListener('mousedown', e => e.stopPropagation());
+      g.addEventListener('click', e => {
+        e.stopPropagation();
+        win.open = !win.open;
+        const pg = g.querySelector('.window-panel-g');
+        if (pg) pg.style.transform = `rotate(${win.open ? openAngle : closedAngle}deg)`;
+      });
+    }
+
+    // frame lines (always visible — the wall slot)
     const outer = ns('line');
     outer.setAttribute('x1', win.a.x); outer.setAttribute('y1', win.a.y);
     outer.setAttribute('x2', win.b.x); outer.setAttribute('y2', win.b.y);
     outer.classList.add('window-line'); g.appendChild(outer);
 
-    const dx = win.b.x - win.a.x, dy = win.b.y - win.a.y;
     const inner = ns('line');
     inner.setAttribute('x1', win.a.x + dx*0.1); inner.setAttribute('y1', win.a.y + dy*0.1);
     inner.setAttribute('x2', win.b.x - dx*0.1); inner.setAttribute('y2', win.b.y - dy*0.1);
     inner.classList.add('window-line-inner'); g.appendChild(inner);
 
+    // animated glass pane — mirrors the door-panel-g approach exactly
+    const panelG = ns('g');
+    panelG.classList.add('window-panel-g');
+    panelG.style.transformBox    = 'view-box';
+    panelG.style.transformOrigin = `${hinge.x}px ${hinge.y}px`;
+    panelG.style.transition      = 'transform 0.38s cubic-bezier(0.4,0,0.2,1)';
+    panelG.style.transform       = `rotate(${win.open ? openAngle : closedAngle}deg)`;
+
+    const panel = ns('rect');
+    panel.setAttribute('x',      String(hinge.x - ov));
+    panel.setAttribute('y',      String(hinge.y - t / 2));
+    panel.setAttribute('width',  String(len + ov * 2));
+    panel.setAttribute('height', String(t));
+    panel.setAttribute('fill',   '#7dcfef');
+    panel.setAttribute('rx',     '1');
+    panel.classList.add('window-panel');
+    panel.setAttribute('pointer-events', 'none');
+    panelG.appendChild(panel);
+
+    // wide hit rect on the panel itself for easy clicking
+    const hit = ns('rect');
+    hit.setAttribute('x',      String(hinge.x - ov - 5));
+    hit.setAttribute('y',      String(hinge.y - t / 2 - 6));
+    hit.setAttribute('width',  String(len + ov * 2 + 10));
+    hit.setAttribute('height', String(t + 12));
+    hit.setAttribute('fill',   'rgba(0,0,0,0)');
+    hit.style.pointerEvents = 'all';
+    panelG.appendChild(hit);
+
+    g.appendChild(panelG);
     winsGrp.appendChild(g);
   });
 }
