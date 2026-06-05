@@ -610,8 +610,21 @@
       },
     });
 
-    // Wake-up (fires instantly after wait — nothing to do now that we don't fade out)
-    wp.push({ x: ex, y: ey });
+    // Wake-up — after joint: activity log goes up in smoke
+    wp.push({
+      x: ex,
+      y: ey,
+      onArrive(c, now) {
+        if (!activity.isJoint) return;
+        // wipe everything that was planned
+        c.activityQueue = [];
+        // long stoned chill before doing anything again
+        c.nextActivity = now + 25000 + Math.random() * 20000;
+        // visual: a few clouds drift off them
+        spawnParticle(c.pos.x, c.pos.y - 7, '😶‍🌫️');
+        spawnSmokeActivity(c.pos.x, c.pos.y, 4000);
+      },
+    });
 
     // Walk back home (sleep stays visible at bed; other home activities fade out)
     wp.push({
