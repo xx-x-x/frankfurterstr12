@@ -204,21 +204,35 @@
       // Couch: x:640, y:505, w:57, h:31, rotation:90 → 31 wide × 57 tall
       // y spans 476.5–533.5; two half-centers at y:491 and y:519
       slots: [
-        { x: 640, y: 491 },
-        { x: 640, y: 519 },
+        { x: 670, y: 511 },
+        { x: 670, y: 539 },
       ],
-      queuePos: { x: 618, y: 505 },
+      queuePos: { x: 648, y: 525 },
       emoji: "📺",
       minMs: 6000,
       maxMs: 14000,
       weight: 2,
     },
     {
-      id: "bathroom",
+      id: "bathroom_bath",
       destRoom: "bad",
-      // Bathtub center: x:282.5, y:476.5, w:67, h:41 — put person inside it
-      slots: [{ x: 283, y: 477 }],
-      queuePos: { x: 318, y: 462 },
+      slots: [{ x: 323, y: 507 }],
+      queuePos: { x: 310, y: 450 },
+      skipIfFull: true,
+      emoji: "🚿",
+      minMs: 4000,
+      maxMs: 8000,
+      weight: 1,
+    },
+    {
+      id: "bathroom_shower",
+      destRoom: "dusche",
+      // Dusche is L-shaped: door enters top narrow part (~487,487), toilet at ~495,495.
+      // extraWaypoints routes left of the toilet and down before turning right to shower.
+      extraWaypoints: [{ x: 482, y: 516 }],
+      slots: [{ x: 548, y: 528 }],
+      queuePos: { x: 493, y: 524 },
+      skipIfFull: true,
       emoji: "🚿",
       minMs: 4000,
       maxMs: 8000,
@@ -460,6 +474,11 @@
       curRoom = pushDoorTraversal(wp, doorIdx, curRoom);
     }
 
+    // Extra intermediate waypoints to navigate around obstacles
+    if (activity.extraWaypoints) {
+      for (const ep of activity.extraWaypoints) wp.push({ x: ep.x, y: ep.y });
+    }
+
     // ── Slotted activity: queue at queuePos until a slot is free ──
     if (activity.slots) {
       const qp = activity.queuePos;
@@ -499,11 +518,11 @@
                   y: slot.pos.y,
                   onArrive(c2) {
                     releaseSlot(activity.id, c2);
+                    c2._actWaitStart = null;
+                    c2._actWaitEnd = null;
                     if (c2.activityQueue.length > 0) {
                       const nextAct = c2.activityQueue.shift();
                       c2.currentActivity = nextAct;
-                      c2._actWaitStart = null;
-                      c2._actWaitEnd = null;
                       c2._stuckMs = 0;
                       const newWps = buildWaypoints(
                         c2.def,
@@ -514,12 +533,15 @@
                       c2.waypoints = c2.waypoints
                         .slice(0, c2.wpIdx + 1)
                         .concat(newWps);
+                    } else {
+                      // Activity done — clear immediately so UI reacts now, not on home arrival
+                      c2.currentActivity = null;
                     }
                   },
                 },
               ];
               c.waypoints.splice(c.wpIdx + 1, 0, ...actWps);
-            } else {
+            } else if (!activity.skipIfFull) {
               // All slots occupied — wait briefly at queue pos then retry
               const retryWps = [
                 {
