@@ -45,7 +45,7 @@ function fitRoomsInView(){
 function animateToViewBox(toVbX, toVbY, toZoom, duration){
   const fromVbX = vbX, fromVbY = vbY, fromZoom = zoom;
   const start = performance.now();
-  function ease(t){ return 1 - Math.pow(1 - t, 2); } // gentle ease-out
+  function ease(t){ return Math.pow(t, 1.4); } // gentle ease-in
   function frame(now){
     const t = Math.min(1, (now - start) / duration);
     const e = ease(t);
