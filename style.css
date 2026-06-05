@@ -14,6 +14,13 @@
 body.night {
   --wall-color: #111;
 }
+.wall-fill {
+  fill: #4a4238;
+  transition: fill 1.8s ease;
+}
+body.night .wall-fill {
+  fill: #ede9df;
+}
 html,
 body {
   width: 100%;
@@ -21,6 +28,7 @@ body {
   overflow: hidden;
   background: #1a1a18;
   font-family: "DM Mono", monospace;
+  transition: background 1.8s ease;
 }
 body.grab {
   cursor: grab;
@@ -45,8 +53,9 @@ body.crosshair {
   will-change: transform;
 }
 #grundriss-img {
-  filter: contrast(1.1) brightness(0.92) sepia(0.08);
+  filter: invert(0) contrast(1.1) brightness(0.92) sepia(0.08);
   pointer-events: none;
+  transition: filter 1.8s ease;
 }
 
 #room-svg {
@@ -66,7 +75,7 @@ body.crosshair {
   stroke-width: 1.5;
   cursor: pointer;
   pointer-events: all;
-  transition: fill 0.15s;
+  transition: fill 0.15s, stroke 1.8s ease;
 }
 .room-poly:hover {
   fill: rgba(255, 255, 255, 0.12);
@@ -86,6 +95,7 @@ body.crosshair {
   dominant-baseline: middle;
   pointer-events: none;
   font-weight: 500;
+  transition: fill 1.8s ease;
 }
 
 .edit-point {
@@ -1372,7 +1382,7 @@ body.night {
   background: #000;
 }
 body.night #grundriss-img {
-  filter: invert(1) contrast(1.05) brightness(0.9);
+  filter: invert(1) contrast(1.05) brightness(0.9) sepia(0);
 }
 body.night .room-poly {
   stroke: rgba(60, 50, 40, 0.9);

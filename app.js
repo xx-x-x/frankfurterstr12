@@ -290,7 +290,6 @@ document.getElementById('night-btn').addEventListener('click', () => {
   document.getElementById('night-btn').classList.toggle('active', nightMode);
   const cursorClass = configMode ? 'crosshair' : 'grab';
   document.body.className = (nightMode ? 'night ' : '') + cursorClass;
-  renderAll();
 });
 
 // ── CONFIG TOGGLE ─────────────────────────────────────────────

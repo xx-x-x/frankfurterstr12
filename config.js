@@ -123,9 +123,9 @@ function renderRooms(){
     // white wall band: fill expanded polygon white, then floor on original
     const wallPoly = ns('polygon');
     wallPoly.setAttribute('points', ptStr(expandedPts));
-    wallPoly.setAttribute('fill', 'var(--wall-color)');
     wallPoly.setAttribute('stroke', 'none');
     wallPoly.setAttribute('pointer-events', 'none');
+    wallPoly.classList.add('wall-fill');
     g.appendChild(wallPoly);
 
     const fillRect = ns('rect');
