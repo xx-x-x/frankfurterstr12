@@ -948,7 +948,9 @@
         const dist = Math.sqrt(dx * dx + dy * dy) || 0.001;
         if (!a._cf) a._cf = {};
         if (!b._cf) b._cf = {};
-        if (dist < CHAR_MIN_SEP) {
+        // smoke session — let people drift freely through each other
+        const eitherSmoking = a.currentActivity?.isJoint || b.currentActivity?.isJoint;
+        if (dist < CHAR_MIN_SEP && !eitherSmoking) {
           // Count how many frames this pair has been close
           const frames = (a._cf[j] = (a._cf[j] || 0) + 1);
           const push = Math.min((CHAR_MIN_SEP - dist) * 0.45, CHAR_MIN_SEP * 0.3);

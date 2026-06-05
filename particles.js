@@ -30,8 +30,34 @@ function _ptInPoly(pt, poly) {
 }
 
 // Returns true if pt is inside any room polygon
-function _inAnyRoom(pt) {
+function _canSmokeBe(pt) {
   return ROOMS.some(r => r.points.length >= 3 && _ptInPoly(pt, r.points));
+}
+
+// Midpoint of door gap (where the wall opening is)
+function _doorGapMid(doorIdx) {
+  const door = DOORS[doorIdx];
+  const { hinge: H, swing: S } = door;
+  const openAng   = Math.atan2(S.y - H.y, S.x - H.x);
+  const closedAng = door.flip ? openAng + Math.PI / 2 : openAng - Math.PI / 2;
+  const r = Math.sqrt((S.x - H.x) ** 2 + (S.y - H.y) ** 2);
+  return { x: H.x + r / 2 * Math.cos(closedAng), y: H.y + r / 2 * Math.sin(closedAng) };
+}
+
+// Returns true if pt is near any open door gap (allows smoke to cross)
+function _nearOpenDoor(pt) {
+  for (let i = 0; i < DOORS.length; i++) {
+    if (!DOORS[i].open) continue;
+    const m = _doorGapMid(i);
+    const dx = pt.x - m.x, dy = pt.y - m.y;
+    if (dx * dx + dy * dy < 22 * 22) return true;
+  }
+  return false;
+}
+
+// Passable: inside a room OR near an open door gap
+function _canSmokeBe(pt) {
+  return _canSmokeBe(pt) || _nearOpenDoor(pt);
 }
 
 // ── NORMAL PARTICLE ───────────────────────────────────────────
@@ -116,12 +142,12 @@ function _tickSmoke(dt) {
     const ny = p.y + p.vy * dt;
 
     // ── room containment — bounce off any wall ─────────────────
-    if (_inAnyRoom({ x: nx, y: ny })) {
+    if (_canSmokeBe({ x: nx, y: ny })) {
       p.x = nx; p.y = ny;
-    } else if (_inAnyRoom({ x: nx, y: p.y })) {
+    } else if (_canSmokeBe({ x: nx, y: p.y })) {
       p.x = nx;
       p.vy *= -0.4;
-    } else if (_inAnyRoom({ x: p.x, y: ny })) {
+    } else if (_canSmokeBe({ x: p.x, y: ny })) {
       p.y = ny;
       p.vx *= -0.4;
     } else {
