@@ -205,7 +205,7 @@ function renderBroomMarker() {
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   g.style.cursor = 'pointer';
   g.style.pointerEvents = 'all';
-  g.addEventListener('click', () => { if (!configMode) openRoom(room); });
+  g.addEventListener('click', () => { if (!configMode && !dragMoved) openRoom(room); });
 
   // invisible hit area
   const hit = document.createElementNS('http://www.w3.org/2000/svg', 'rect');

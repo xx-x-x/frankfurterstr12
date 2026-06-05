@@ -103,7 +103,6 @@ function renderAll(){ renderRooms(); renderDoors(); renderWindows(); renderFurni
 // ── MAP DRAG ──────────────────────────────────────────────────
 wrap.addEventListener('mousedown', e => {
   if (configMode) return;
-  if (e.target.closest('.room-poly') || e.target.closest('.furniture-item')) return;
   dragging = true; dragMoved = false;
   startX = e.clientX - posX; startY = e.clientY - posY;
   document.body.className = (nightMode ? 'night ' : '') + 'grabbing';
