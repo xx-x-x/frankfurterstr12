@@ -388,8 +388,9 @@
       id: "emil",
       emoji: "🧔",
       image: "emil.png",
-      imgW: 20,
-      imgH: 15,
+      imgW: 630,
+      imgH: 472,
+      imgScale: 20 / 630,
       homeRoom: "zimmer4",
       homePos: { x: 630, y: 390 },
     },
@@ -422,14 +423,9 @@
             c.waitUntil = now + 600 + Math.random() * 400;
             c.waypoints.splice(c.wpIdx + 1, 0, makeApproachWp());
           } else {
-            // Claim door, open it; skip swing delay when near smoke
+            // Claim door and open it — character walks through without waiting
             doorOccupant[doorIdx] = c;
             setDoorState(doorIdx, true);
-            const smokyDoor = typeof nearSmoke === 'function' && nearSmoke(c.pos.x, c.pos.y, 40);
-            if (!smokyDoor) {
-              c.state = "waiting";
-              c.waitUntil = now + DOOR_OPEN_DELAY;
-            }
           }
         },
       };
@@ -844,9 +840,10 @@
           const w = def.imgW,
             h = def.imgH;
           el = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          const s = def.imgScale || 1;
           el.setAttribute(
             "transform",
-            `translate(${def.homePos.x},${def.homePos.y})`,
+            `translate(${def.homePos.x},${def.homePos.y}) scale(${s})`,
           );
           el.setAttribute("pointer-events", "none");
           el.dataset.charId = def.id;
@@ -896,9 +893,10 @@
 
   function setElPos(c, bob) {
     if (c.def.image) {
+      const s = c.def.imgScale || 1;
       c.el.setAttribute(
         "transform",
-        `translate(${c.pos.x.toFixed(1)},${(c.pos.y + bob).toFixed(1)})`,
+        `translate(${c.pos.x.toFixed(1)},${(c.pos.y + bob).toFixed(1)}) scale(${s})`,
       );
     } else {
       c.el.setAttribute("x", c.pos.x.toFixed(1));
@@ -1129,16 +1127,14 @@
 
   // ── INIT ──────────────────────────────────────────────────────
   window.addEventListener("load", () => {
-    setTimeout(() => {
-      // reset any doors left open from a previous session
-      DOORS.forEach((door, i) => {
-        if (door.open) setDoorState(i, false);
-      });
-      initActivitySlots(CROSS_ROOM_ACTIVITIES);
-      initCharacters();
-      if (typeof renderCharacterParts === "function") renderCharacterParts();
-      lastT = performance.now();
-      requestAnimationFrame(tick);
-    }, 3200);
+    // reset any doors left open from a previous session
+    DOORS.forEach((door, i) => {
+      if (door.open) setDoorState(i, false);
+    });
+    initActivitySlots(CROSS_ROOM_ACTIVITIES);
+    initCharacters();
+    if (typeof renderCharacterParts === "function") renderCharacterParts();
+    lastT = performance.now();
+    requestAnimationFrame(tick);
   });
 })();

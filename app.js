@@ -1,6 +1,7 @@
 // ── STATE ─────────────────────────────────────────────────────
-let posX = 0, posY = 0, scale = 0.72;
-let dragging = false, dragMoved = false, startX, startY;
+// viewBox state: vbX/vbY = top-left corner in SVG coords, zoom = CSS-px per SVG-unit
+let vbX = 0, vbY = 0, zoom = 1;
+let dragging = false, dragMoved = false, startX, startY, startVbX, startVbY;
 let configMode = false;
 
 const map   = document.getElementById('map');
@@ -21,9 +22,9 @@ function centroid(pts){
 function dist(a, b){ return Math.sqrt((a.x-b.x)**2 + (a.y-b.y)**2); }
 
 // ── TRANSFORM ─────────────────────────────────────────────────
-function applyTransform(animate){
-  map.style.transition = animate ? 'transform 0.45s cubic-bezier(0.25,1,0.4,1)' : 'none';
-  map.style.transform = `translate(calc(-50% + ${posX}px), calc(-50% + ${posY}px)) scale(${scale})`;
+function applyTransform(){
+  const vw = window.innerWidth, vh = window.innerHeight;
+  svg.setAttribute('viewBox', `${vbX} ${vbY} ${vw / zoom} ${vh / zoom}`);
 }
 
 function fitRoomsInView(){
@@ -32,17 +33,32 @@ function fitRoomsInView(){
   const maxX = Math.max(...allPts.map(p => p.x));
   const minY = Math.min(...allPts.map(p => p.y));
   const maxY = Math.max(...allPts.map(p => p.y));
-  const margin = 100;
-  scale = Math.min((window.innerWidth - margin*2) / (maxX - minX),
-                   (window.innerHeight - margin*2) / (maxY - minY));
-  const mapW = map.offsetWidth || 1400;
-  const mapH = map.offsetHeight || 930;
-  posX = (mapW/2 - (minX + maxX)/2) * scale;
-  posY = (mapH/2 - (minY + maxY)/2) * scale;
-  applyTransform(false);
+  const margin = 80;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  zoom = Math.min((vw - margin * 2) / (maxX - minX), (vh - margin * 2) / (maxY - minY));
+  vbX = (minX + maxX) / 2 - vw / (2 * zoom);
+  vbY = (minY + maxY) / 2 - vh / (2 * zoom);
+  applyTransform();
 }
 
-applyTransform(false);
+// Animate viewBox from current state to target — gentle ease-out
+function animateToViewBox(toVbX, toVbY, toZoom, duration){
+  const fromVbX = vbX, fromVbY = vbY, fromZoom = zoom;
+  const start = performance.now();
+  function ease(t){ return Math.pow(t, 1.4); } // gentle ease-in
+  function frame(now){
+    const t = Math.min(1, (now - start) / duration);
+    const e = ease(t);
+    zoom = fromZoom + (toZoom - fromZoom) * e;
+    vbX  = fromVbX + (toVbX - fromVbX) * e;
+    vbY  = fromVbY + (toVbY - fromVbY) * e;
+    applyTransform();
+    if (t < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+applyTransform();
 function applyConfig(cfg) {
   if (!cfg) return;
   // ROOMS: merge geometry + metadata into existing ROOMS array
@@ -64,23 +80,35 @@ function applyConfig(cfg) {
 }
 
 window.addEventListener('load', () => {
-  const img = map.querySelector('img');
-  if (img) img.src = GRUNDRISS_IMG;
+  document.getElementById('grundriss-img').setAttribute('href', GRUNDRISS_IMG);
+  svg.style.opacity = '0'; // hide until config is ready
 
   const vw = window.innerWidth, vh = window.innerHeight;
-  const mapW = map.offsetWidth, mapH = map.offsetHeight;
-  scale = Math.min(vw / mapW, vh / mapH) * 0.92;
-  posX = 0; posY = 0;
-  applyTransform(false);
+
+  // Compute fit target once so we can start near it
+  function computeFit(){
+    const allPts = ROOMS.flatMap(r => r.points);
+    const minX = Math.min(...allPts.map(p => p.x));
+    const maxX = Math.max(...allPts.map(p => p.x));
+    const minY = Math.min(...allPts.map(p => p.y));
+    const maxY = Math.max(...allPts.map(p => p.y));
+    const margin = 80;
+    const z = Math.min((vw - margin * 2) / (maxX - minX), (vh - margin * 2) / (maxY - minY));
+    return { z, x: (minX + maxX) / 2 - vw / (2 * z), y: (minY + maxY) / 2 - vh / (2 * z) };
+  }
 
   const doStart = () => {
-    setTimeout(() => {
-      fitRoomsInView();
-      map.style.transition = 'transform 2.4s ease-in-out';
-      map.style.transform = `translate(calc(-50% + ${posX}px), calc(-50% + ${posY}px)) scale(${scale})`;
-      setTimeout(() => { map.style.transition = ''; }, 2500);
-    }, 800);
     renderAll();
+    const fit = computeFit();
+    // Start zoomed out with trashcan centered, drift up to apartment
+    zoom = Math.min(vw / 1400, vh / 930) * 0.95;
+    vbX = 580 - vw / (2 * zoom);
+    vbY = 830 - vh / (2 * zoom);
+    applyTransform();
+    // Fade in, then animate
+    svg.style.transition = 'opacity 0.25s ease';
+    svg.style.opacity = '1';
+    animateToViewBox(fit.x, fit.y, fit.z, 1800);
   };
 
   // Load config file if present, then start
@@ -92,9 +120,7 @@ window.addEventListener('load', () => {
 
 // ── COORDS ────────────────────────────────────────────────────
 function clientToSVG(cx, cy){
-  const rect = map.getBoundingClientRect();
-  const s = rect.width / 1400;
-  return { x: Math.round((cx - rect.left) / s), y: Math.round((cy - rect.top) / s) };
+  return { x: Math.round(vbX + cx / zoom), y: Math.round(vbY + cy / zoom) };
 }
 
 // ── RENDER ────────────────────────────────────────────────────
@@ -103,15 +129,16 @@ function renderAll(){ renderRooms(); renderDoors(); renderWindows(); renderFurni
 // ── MAP DRAG ──────────────────────────────────────────────────
 wrap.addEventListener('mousedown', e => {
   if (configMode) return;
-  if (e.target.closest('.room-poly') || e.target.closest('.furniture-item')) return;
   dragging = true; dragMoved = false;
-  startX = e.clientX - posX; startY = e.clientY - posY;
+  startX = e.clientX; startY = e.clientY;
+  startVbX = vbX; startVbY = vbY;
   document.body.className = (nightMode ? 'night ' : '') + 'grabbing';
 });
 window.addEventListener('mousemove', e => {
   if (!dragging) return;
-  posX = e.clientX - startX; posY = e.clientY - startY;
-  dragMoved = true; applyTransform(false);
+  vbX = startVbX - (e.clientX - startX) / zoom;
+  vbY = startVbY - (e.clientY - startY) / zoom;
+  dragMoved = true; applyTransform();
 });
 window.addEventListener('mouseup', () => {
   if (dragging){ dragging = false; document.body.className = (nightMode ? 'night ' : '') + (configMode ? 'crosshair' : 'grab'); }
@@ -120,22 +147,74 @@ window.addEventListener('mouseup', () => {
 wrap.addEventListener('touchstart', e => {
   if (configMode) return;
   const t = e.touches[0]; dragging = true;
-  startX = t.clientX - posX; startY = t.clientY - posY;
+  startX = t.clientX; startY = t.clientY;
+  startVbX = vbX; startVbY = vbY;
 }, { passive: true });
 window.addEventListener('touchmove', e => {
   if (!dragging) return;
-  const t = e.touches[0]; posX = t.clientX - startX; posY = t.clientY - startY;
-  applyTransform(false);
+  const t = e.touches[0];
+  vbX = startVbX - (t.clientX - startX) / zoom;
+  vbY = startVbY - (t.clientY - startY) / zoom;
+  applyTransform();
 }, { passive: true });
 window.addEventListener('touchend', () => { dragging = false; });
 
 wrap.addEventListener('wheel', e => {
   e.preventDefault();
-  scale = Math.min(2.4, Math.max(0.3, scale + (e.deltaY > 0 ? -0.08 : 0.08)));
-  applyTransform(true);
+  const oldZoom = zoom;
+  const factor = e.deltaY > 0 ? 0.9 : 1.1;
+  zoom = Math.min(40, Math.max(0.1, zoom * factor));
+  // zoom toward cursor: keep SVG point under cursor fixed
+  const svgX = vbX + e.clientX / oldZoom;
+  const svgY = vbY + e.clientY / oldZoom;
+  vbX = svgX - e.clientX / zoom;
+  vbY = svgY - e.clientY / zoom;
+  applyTransform();
 }, { passive: false });
-document.getElementById('btn-zoom-in').onclick  = () => { scale = Math.min(2.4, scale + 0.15); applyTransform(true); };
-document.getElementById('btn-zoom-out').onclick = () => { scale = Math.max(0.3, scale - 0.15); applyTransform(true); };
+document.getElementById('btn-zoom-in').onclick  = () => { zoom = Math.min(40, zoom * 1.2); applyTransform(); };
+document.getElementById('btn-zoom-out').onclick = () => { zoom = Math.max(0.1, zoom / 1.2); applyTransform(); };
+
+// ── STALK MODE ────────────────────────────────────────────────
+let stalkTarget = null; // behaviorCharacters entry being followed
+let stalkRaf = null;
+
+function startStalk(homeRoom){
+  const chars = window.behaviorCharacters || [];
+  const c = chars.find(ch => ch.def.homeRoom === homeRoom);
+  if (!c) return;
+  stalkTarget = c;
+  focus.classList.remove('active');
+  if (stalkRaf) cancelAnimationFrame(stalkRaf);
+  const STALK_ZOOM = 7;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const tx = c.pos.x - vw / (2 * STALK_ZOOM);
+  const ty = c.pos.y - vh / (2 * STALK_ZOOM);
+  // Use same ease-in animation as the init zoom to get to the character
+  animateToViewBox(tx, ty, STALK_ZOOM, 1800);
+  // After animation settles, switch to gentle continuous tracking
+  setTimeout(() => {
+    function follow(){
+      if (!stalkTarget) return;
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const tx = stalkTarget.pos.x - vw / (2 * STALK_ZOOM);
+      const ty = stalkTarget.pos.y - vh / (2 * STALK_ZOOM);
+      vbX += (tx - vbX) * 0.015;
+      vbY += (ty - vbY) * 0.015;
+      applyTransform();
+      stalkRaf = requestAnimationFrame(follow);
+    }
+    if (stalkTarget) stalkRaf = requestAnimationFrame(follow);
+  }, 1800);
+}
+
+function stopStalk(){
+  stalkTarget = null;
+  if (stalkRaf){ cancelAnimationFrame(stalkRaf); stalkRaf = null; }
+}
+
+// Cancel stalk on manual interaction
+wrap.addEventListener('mousedown', () => stopStalk(), { capture: true });
+wrap.addEventListener('wheel', () => stopStalk(), { capture: true });
 
 // ── ROOM CARD ─────────────────────────────────────────────────
 function openRoom(room){
@@ -149,13 +228,14 @@ function openRoom(room){
     profile.style.display = '';
     plain.style.display   = 'none';
 
-    // avatar: photo or emoji
+    // avatar: photo or emoji — click to enter stalk mode
     const avatarEl = document.getElementById('fc-avatar');
     if (room.photo) {
-      avatarEl.innerHTML = `<img class="fc-photo" src="${room.photo}" alt="${room.resident}">`;
+      avatarEl.innerHTML = `<img class="fc-photo fc-stalkable" src="${room.photo}" alt="${room.resident}" title="Folgen">`;
     } else {
-      avatarEl.innerHTML = `<span class="fc-emoji-big">${room.emoji}</span>`;
+      avatarEl.innerHTML = `<span class="fc-emoji-big fc-stalkable" title="Folgen">${room.emoji}</span>`;
     }
+    avatarEl.querySelector('.fc-stalkable').onclick = () => startStalk(room.id);
 
     document.getElementById('fc-resident-name').textContent = room.resident;
 

@@ -44,19 +44,16 @@ body.crosshair {
   transform-origin: center center;
   will-change: transform;
 }
-#map img {
-  display: block;
-  width: 1400px;
-  height: auto;
+#grundriss-img {
   filter: contrast(1.1) brightness(0.92) sepia(0.08);
   pointer-events: none;
 }
 
 #room-svg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1400px;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 #room-svg.editing {
@@ -352,6 +349,11 @@ body.crosshair {
   line-height: 1;
   flex-shrink: 0;
 }
+.rc-stalkable {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.rc-stalkable:hover { opacity: 0.7; }
 .rc-photo-sm {
   width: 32px;
   height: 32px;
@@ -831,6 +833,11 @@ body.crosshair {
   display: block;
   margin: 0 auto;
 }
+.fc-stalkable {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.fc-stalkable:hover { opacity: 0.75; }
 #fc-resident-name {
   font-family: "Unbounded", sans-serif;
   font-weight: 400;
@@ -1364,7 +1371,7 @@ body.crosshair {
 body.night {
   background: #000;
 }
-body.night #map img {
+body.night #grundriss-img {
   filter: invert(1) contrast(1.05) brightness(0.9);
 }
 body.night .room-poly {

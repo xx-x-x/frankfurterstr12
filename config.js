@@ -139,7 +139,7 @@ function renderRooms(){
     poly.setAttribute('points', ptStr(room.points));
     poly.classList.add('room-poly');
     if (room.id === activeRoomId && configMode) poly.classList.add('selected');
-    if (!configMode) poly.addEventListener('click', () => openRoom(room));
+    if (!configMode) poly.addEventListener('click', () => { if (!dragMoved) openRoom(room); });
     g.appendChild(poly);
 
     const c = centroid(room.points);

@@ -12,10 +12,10 @@
 <div id="hud"><h1>frankfurterstr12.de</h1></div>
 
 <div id="map-wrap">
-  <div id="map">
-    <img src="" alt="Grundriss">
-    <svg id="room-svg" width="1400" height="930" xmlns="http://www.w3.org/2000/svg">
+  <div id="map"></div>
+  <svg id="room-svg" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
       <defs></defs>
+      <image id="grundriss-img" x="0" y="0" width="1400" height="930" href="" preserveAspectRatio="none"/>
       <polyline id="preview-line" points=""/>
       <polygon  id="preview-poly" points=""/>
       <g id="rooms-group"></g>
@@ -33,7 +33,6 @@
       <line id="window-preview" x1="0" y1="0" x2="0" y2="0"/>
       <g id="edit-points-group"></g>
     </svg>
-  </div>
 </div>
 
 <button id="residents-btn">👥 Bewohner</button>
