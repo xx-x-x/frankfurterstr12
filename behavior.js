@@ -81,15 +81,27 @@
     return found;
   }
 
-  // Approach = move from hinge toward the room's centroid by `dist` pixels
-  function approachFromRoom(hinge, roomId, dist) {
+  // Midpoint of the door panel (center of the opening)
+  function doorMidpoint(doorIdx) {
+    const { hinge: H, swing: S } = DOORS[doorIdx];
+    return { x: (H.x + S.x) / 2, y: (H.y + S.y) / 2 };
+  }
+
+  // Position `dist` units perpendicular to the door panel, on the side of `roomId`
+  function doorApproachPos(doorIdx, roomId, dist) {
+    const { hinge: H, swing: S } = DOORS[doorIdx];
+    const M = doorMidpoint(doorIdx);
+    // Perpendicular to panel direction
+    const pdx = S.x - H.x, pdy = S.y - H.y;
+    const plen = Math.sqrt(pdx * pdx + pdy * pdy) || 1;
+    const perp1 = { x: -pdy / plen, y: pdx / plen };
+    const perp2 = { x: pdy / plen, y: -pdx / plen };
     const room = ROOMS.find((r) => r.id === roomId);
-    if (!room) return hinge;
-    const c = centroid(room.points);
-    const dx = c.x - hinge.x,
-      dy = c.y - hinge.y;
-    const len = Math.sqrt(dx * dx + dy * dy) || 1;
-    return { x: hinge.x + (dx / len) * dist, y: hinge.y + (dy / len) * dist };
+    const C = room ? centroid(room.points) : H;
+    // Choose the perpendicular that points toward the room's centroid
+    const dot1 = perp1.x * (C.x - M.x) + perp1.y * (C.y - M.y);
+    const perp = dot1 >= 0 ? perp1 : perp2;
+    return { x: M.x + perp.x * dist, y: M.y + perp.y * dist };
   }
 
   // BFS through door graph to find ordered list of doorIdx from fromRoom to toRoom
@@ -116,6 +128,46 @@
     }
     return null; // no path
   }
+
+  // ── CROSS-ROOM ACTIVITIES (require door traversal) ────────────
+  const CROSS_ROOM_ACTIVITIES = [
+    {
+      id: "coffee",
+      destRoom: "kueche",
+      destPos: { x: 334.5, y: 510.0 },
+      emoji: "☕",
+      minMs: 4000,
+      maxMs: 9000,
+      weight: 2,
+    },
+    {
+      id: "fridge",
+      destRoom: "kueche",
+      destPos: { x: 340.0, y: 490.0 },
+      emoji: "🥤",
+      minMs: 3000,
+      maxMs: 6000,
+      weight: 1,
+    },
+    {
+      id: "tv",
+      destRoom: "zimmer5",
+      destPos: { x: 610.0, y: 510.0 },
+      emoji: "📺",
+      minMs: 6000,
+      maxMs: 14000,
+      weight: 2,
+    },
+    {
+      id: "bathroom",
+      destRoom: "bad",
+      destPos: { x: 292.0, y: 435.0 },
+      emoji: "🚿",
+      minMs: 4000,
+      maxMs: 8000,
+      weight: 1,
+    },
+  ];
 
   // ── HOME ACTIVITIES (bed / desk, no door traversal) ──────────
   const HOME_ACTIVITIES = {
@@ -230,14 +282,15 @@
   // Traverse one door: push approach → gap → landing waypoints.
   // Returns the room id on the other side of the door.
   function pushDoorTraversal(wp, doorIdx, fromRoomId) {
-    const H = DOORS[doorIdx].hinge;
     const rooms = findRoomsForDoor(doorIdx);
     const toRoomId = rooms.find((id) => id !== fromRoomId) || fromRoomId;
-    const APPROACH_DIST = 12;
+    const APPROACH_DIST = 22;
 
-    const approachPos = approachFromRoom(H, fromRoomId, APPROACH_DIST);
-    const landingPos = approachFromRoom(H, toRoomId, APPROACH_DIST);
+    const M = doorMidpoint(doorIdx);
+    const approachPos = doorApproachPos(doorIdx, fromRoomId, APPROACH_DIST);
+    const landingPos  = doorApproachPos(doorIdx, toRoomId,   APPROACH_DIST);
 
+    // 1. Walk to centre of door from the approach side; open door and wait
     wp.push({
       x: approachPos.x,
       y: approachPos.y,
@@ -247,7 +300,9 @@
         c.waitUntil = now + DOOR_OPEN_DELAY;
       },
     });
-    wp.push({ x: H.x, y: H.y });
+    // 2. Walk through the centre of the open doorway
+    wp.push({ x: M.x, y: M.y });
+    // 3. Land on the other side; close door once clear
     wp.push({
       x: landingPos.x,
       y: landingPos.y,
@@ -361,7 +416,8 @@
 
   // ── ACTIVITY PICKER ───────────────────────────────────────────
   function pickActivity(charDef) {
-    const all = HOME_ACTIVITIES[charDef.homeRoom] || [];
+    const home = HOME_ACTIVITIES[charDef.homeRoom] || [];
+    const all = [...home, ...CROSS_ROOM_ACTIVITIES];
     const total = all.reduce((s, a) => s + a.weight, 0);
     let r = Math.random() * total;
     for (const a of all) {
