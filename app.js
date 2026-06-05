@@ -81,6 +81,7 @@ function applyConfig(cfg) {
 
 window.addEventListener('load', () => {
   document.getElementById('grundriss-img').setAttribute('href', GRUNDRISS_IMG);
+  svg.style.opacity = '0'; // hide until config is ready
 
   const vw = window.innerWidth, vh = window.innerHeight;
 
@@ -99,12 +100,14 @@ window.addEventListener('load', () => {
   const doStart = () => {
     renderAll();
     const fit = computeFit();
-    // Start slightly top-left of target so the drift goes down-right, not top-left
+    // Start slightly top-left of target so the drift goes down-right
     zoom = fit.z * 0.82;
     vbX = fit.x - 60 / zoom;
     vbY = fit.y - 40 / zoom;
     applyTransform();
-    // Animate immediately — gentle ease-out over 1.8s
+    // Fade in, then animate
+    svg.style.transition = 'opacity 0.25s ease';
+    svg.style.opacity = '1';
     animateToViewBox(fit.x, fit.y, fit.z, 1800);
   };
 
