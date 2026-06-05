@@ -30,7 +30,7 @@ function _ptInPoly(pt, poly) {
 }
 
 // Returns true if pt is inside any room polygon
-function _canSmokeBe(pt) {
+function _inAnyRoom(pt) {
   return ROOMS.some(r => r.points.length >= 3 && _ptInPoly(pt, r.points));
 }
 
@@ -57,7 +57,7 @@ function _nearOpenDoor(pt) {
 
 // Passable: inside a room OR near an open door gap
 function _canSmokeBe(pt) {
-  return _canSmokeBe(pt) || _nearOpenDoor(pt);
+  return _inAnyRoom(pt) || _nearOpenDoor(pt);
 }
 
 // ── NORMAL PARTICLE ───────────────────────────────────────────
