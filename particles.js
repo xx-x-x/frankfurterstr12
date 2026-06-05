@@ -73,9 +73,11 @@ function _windowMid(win) {
   return { x: (win.a.x + win.b.x) / 2, y: (win.a.y + win.b.y) / 2 };
 }
 
-const SMOKE_WIN_PULL_R  = 120; // attraction radius around open window (whole room)
-const SMOKE_WIN_PULL_F  = 90;  // powerful suction force
-const SMOKE_WIN_ESCAPE  = 10;  // remove smoke when within this distance of window
+const SMOKE_WIN_PULL_R   = 120; // attraction radius around open window (whole room)
+const SMOKE_WIN_PULL_F   = 90;  // powerful suction force
+const SMOKE_WIN_ESCAPE   = 10;  // trigger escape when within this distance of window
+const SMOKE_WIN_EXIT_SPD = 28;  // speed when launching outward through window
+const SMOKE_WIN_EXIT_S   = 2.2; // seconds for escaping cloud to fully fade out
 
 // Returns true if pt is near an open window (lets smoke travel toward it)
 function _nearOpenWindow(pt) {
@@ -156,18 +158,34 @@ function _tickSmoke(dt) {
     }
   }
 
-  // open windows suck smoke outward — pull toward midpoint and remove on escape
+  // open windows suck smoke in and launch escaping clouds outward
   for (let wi = 0; wi < WINDOWS.length; wi++) {
     const win = WINDOWS[wi];
     if (!win.open) continue;
     const m = _windowMid(win);
+    // outward direction = perpendicular to window line, pointing away from room center
+    const wdx = win.b.x - win.a.x, wdy = win.b.y - win.a.y;
+    const wlen = Math.sqrt(wdx*wdx + wdy*wdy) || 1;
+    // pick outward perp: whichever side has fewer room points (outside)
+    const px = -wdy/wlen, py = wdx/wlen;
+    const probe = { x: m.x + px*8, y: m.y + py*8 };
+    const outX = _inAnyRoom(probe) ? -px : px;
+    const outY = _inAnyRoom(probe) ? -py : py;
+
     for (let i = _smoke.length - 1; i >= 0; i--) {
       const p = _smoke[i];
+      if (p.escaping) continue;
       const dx = m.x - p.x, dy = m.y - p.y;
       const d2 = dx*dx + dy*dy;
       if (d2 < SMOKE_WIN_ESCAPE * SMOKE_WIN_ESCAPE) {
-        if (p.el.isConnected) p.el.remove();
-        _smoke.splice(i, 1);
+        // launch outward through the window
+        p.escaping = true;
+        p.escapeAge = 0;
+        p.vx = outX * SMOKE_WIN_EXIT_SPD * (0.7 + Math.random() * 0.6);
+        p.vy = outY * SMOKE_WIN_EXIT_SPD * (0.7 + Math.random() * 0.6);
+        // small random spread so they fan out
+        p.vx += (Math.random() - 0.5) * 8;
+        p.vy += (Math.random() - 0.5) * 8;
         continue;
       }
       if (d2 < SMOKE_WIN_PULL_R * SMOKE_WIN_PULL_R) {
@@ -186,6 +204,29 @@ function _tickSmoke(dt) {
     if (p.age >= SMOKE_LIFE_S || !p.el.isConnected) {
       if (p.el.isConnected) p.el.remove();
       _smoke.splice(i, 1);
+      continue;
+    }
+
+    if (p.escaping) {
+      p.escapeAge += dt;
+      if (p.escapeAge >= SMOKE_WIN_EXIT_S) {
+        if (p.el.isConnected) p.el.remove();
+        _smoke.splice(i, 1);
+        continue;
+      }
+      // gentle damping outside — keep drifting
+      p.vx *= Math.pow(0.82, dt);
+      p.vy *= Math.pow(0.82, dt);
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      // grow bigger and fade fast
+      const t = p.escapeAge / SMOKE_WIN_EXIT_S;
+      const size = SMOKE_SIZE * (1 + t * 2.5); // up to 3.5× original size
+      const op   = Math.max(0, 1 - t * t);     // quadratic fade (fast near end)
+      p.el.setAttribute('font-size', size.toFixed(1));
+      p.el.setAttribute('x', p.x.toFixed(2));
+      p.el.setAttribute('y', p.y.toFixed(2));
+      p.el.setAttribute('opacity', (op * 0.65).toFixed(3));
       continue;
     }
 
