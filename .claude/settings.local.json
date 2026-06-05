@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:www.flaticon.com)",
+      "WebSearch",
+      "Bash(curl -sL \"https://cdn-icons-png.flaticon.com/512/1047/1047220.png\" -o wardrobe.png)",
+      "Bash(curl -sL \"https://cdn-icons-png.flaticon.com/512/1047/1047050.png\" -o chair.png)",
+      "Bash(curl -sL \"https://cdn-icons-png.flaticon.com/512/696/696289.png\" -o toilet.png)",
+      "Bash(curl -sL \"https://cdn-icons-png.flaticon.com/512/18821/18821052.png\" -o bathtub.png)",
+      "Bash(curl -sL \"https://cdn-icons-png.flaticon.com/512/2321/2321382.png\" -o shower.png)",
+      "Bash(curl -sL \"https://cdn-icons-png.flaticon.com/512/696/696306.png\" -o desk.png)",
+      "Bash(curl -sL \"https://cdn-icons-png.flaticon.com/512/1275/1275527.png\" -o wardrobe_b.png)",
+      "Bash(curl -sL \"https://cdn-icons-png.flaticon.com/512/1472/1472245.png\" -o wardrobe_c.png)",
+      "Bash(curl -sL \"https://cdn-icons-png.flaticon.com/512/6464/6464037.png\" -o bathtub_b.png)",
+      "Bash(curl -sL \"https://cdn-icons-png.flaticon.com/512/7570/7570242.png\" -o bathtub_c.png)",
+      "Bash(curl -sL \"https://cdn-icons-png.flaticon.com/512/2948/2948041.png\" -o desk_col.png)",
+      "Bash(curl -sL \"https://cdn-icons-png.flaticon.com/512/3142/3142390.png\" -o desk_col2.png)",
+      "Bash(curl -sL \"https://cdn-icons-png.flaticon.com/512/3142/3142413.png\" -o wardrobe_col.png)",
+      "Bash(curl -sL \"https://cdn-icons-png.flaticon.com/512/2948/2948003.png\" -o wardrobe_col2.png)",
+      "Bash(curl -sL \"https://cdn-icons-png.flaticon.com/512/3142/3142446.png\" -o bathtub_col.png)",
+      "Bash(awk '{print $5, $9}')",
+      "Bash(PORT=3001 node /Users/alexandereschenbrenner/programming/frankfurterstr12/server.js)",
+      "Bash(curl -s -X POST http://localhost:3001/api/save -H 'Content-Type: application/json' -d '{\"doors\":[],\"windows\":[],\"furniture\":[],\"characterParts\":{}}')",
+      "Bash(curl -s -X POST http://localhost:3001/api/save -H 'Content-Type: application/json' -d '{\"rooms\":[{\"id\":\"zimmer2\",\"points\":[{\"x\":400,\"y\":419},{\"x\":395,\"y\":269},{\"x\":478,\"y\":268},{\"x\":486,\"y\":419}],\"labelOffset\":{\"x\":5,\"y\":0}}],\"doors\":null,\"windows\":null,\"furniture\":null,\"characterParts\":null}')"
+    ]
+  }
+}

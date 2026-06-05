@@ -1,0 +1,233 @@
+// ── STATE ─────────────────────────────────────────────────────
+let posX = 0, posY = 0, scale = 0.72;
+let dragging = false, dragMoved = false, startX, startY;
+let configMode = false;
+
+const map   = document.getElementById('map');
+const wrap  = document.getElementById('map-wrap');
+const svg   = document.getElementById('room-svg');
+const hint  = { classList: { add: () => {} } }; // removed from HTML
+const focus = document.getElementById('room-focus');
+const cfgBtn = document.getElementById('config-btn');
+const panel  = document.getElementById('config-panel');
+
+// ── SVG HELPERS ───────────────────────────────────────────────
+function ns(tag){ return document.createElementNS('http://www.w3.org/2000/svg', tag); }
+function ptStr(pts){ return pts.map(p => p.x + ',' + p.y).join(' '); }
+function centroid(pts){
+  return { x: Math.round(pts.reduce((a,p) => a+p.x, 0) / pts.length),
+           y: Math.round(pts.reduce((a,p) => a+p.y, 0) / pts.length) };
+}
+function dist(a, b){ return Math.sqrt((a.x-b.x)**2 + (a.y-b.y)**2); }
+
+// ── TRANSFORM ─────────────────────────────────────────────────
+function applyTransform(animate){
+  map.style.transition = animate ? 'transform 0.45s cubic-bezier(0.25,1,0.4,1)' : 'none';
+  map.style.transform = `translate(calc(-50% + ${posX}px), calc(-50% + ${posY}px)) scale(${scale})`;
+}
+
+function fitRoomsInView(){
+  const allPts = ROOMS.flatMap(r => r.points);
+  const minX = Math.min(...allPts.map(p => p.x));
+  const maxX = Math.max(...allPts.map(p => p.x));
+  const minY = Math.min(...allPts.map(p => p.y));
+  const maxY = Math.max(...allPts.map(p => p.y));
+  const margin = 100;
+  scale = Math.min((window.innerWidth - margin*2) / (maxX - minX),
+                   (window.innerHeight - margin*2) / (maxY - minY));
+  const mapW = map.offsetWidth || 1400;
+  const mapH = map.offsetHeight || 930;
+  posX = (mapW/2 - (minX + maxX)/2) * scale;
+  posY = (mapH/2 - (minY + maxY)/2) * scale;
+  applyTransform(false);
+}
+
+applyTransform(false);
+function applyConfig(cfg) {
+  if (!cfg) return;
+  // ROOMS: merge geometry + metadata into existing ROOMS array
+  if (Array.isArray(cfg.ROOMS)) {
+    cfg.ROOMS.forEach(src => {
+      const r = ROOMS.find(r => r.id === src.id);
+      if (r) Object.assign(r, src);
+      else ROOMS.push(src);
+    });
+  }
+  if (Array.isArray(cfg.DOORS))   { DOORS.length = 0;   cfg.DOORS.forEach(d => DOORS.push(d)); }
+  if (Array.isArray(cfg.WINDOWS)) { WINDOWS.length = 0; cfg.WINDOWS.forEach(w => WINDOWS.push(w)); }
+  if (Array.isArray(cfg.FURNITURE)) { FURNITURE.length = 0; cfg.FURNITURE.forEach(f => FURNITURE.push(f)); }
+  if (cfg.CHARACTER_PARTS && typeof cfg.CHARACTER_PARTS === 'object') {
+    Object.keys(CHARACTER_PARTS).forEach(k => delete CHARACTER_PARTS[k]);
+    Object.assign(CHARACTER_PARTS, cfg.CHARACTER_PARTS);
+    saveCharacterParts();
+  }
+}
+
+window.addEventListener('load', () => {
+  const img = map.querySelector('img');
+  if (img) img.src = GRUNDRISS_IMG;
+
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const mapW = map.offsetWidth, mapH = map.offsetHeight;
+  scale = Math.min(vw / mapW, vh / mapH) * 0.92;
+  posX = 0; posY = 0;
+  applyTransform(false);
+
+  const doStart = () => {
+    setTimeout(() => {
+      fitRoomsInView();
+      map.style.transition = 'transform 2.4s ease-in-out';
+      map.style.transform = `translate(calc(-50% + ${posX}px), calc(-50% + ${posY}px)) scale(${scale})`;
+      setTimeout(() => { map.style.transition = ''; }, 2500);
+    }, 800);
+    renderAll();
+  };
+
+  // Load config file if present, then start
+  fetch('frankfurterstr12-config.json')
+    .then(r => r.ok ? r.json() : null)
+    .then(cfg => { applyConfig(cfg); doStart(); })
+    .catch(() => doStart());
+});
+
+// ── COORDS ────────────────────────────────────────────────────
+function clientToSVG(cx, cy){
+  const rect = map.getBoundingClientRect();
+  const s = rect.width / 1400;
+  return { x: Math.round((cx - rect.left) / s), y: Math.round((cy - rect.top) / s) };
+}
+
+// ── RENDER ────────────────────────────────────────────────────
+function renderAll(){ renderRooms(); renderDoors(); renderWindows(); renderFurniture(); renderResidents(); renderEditPoints(); }
+
+// ── MAP DRAG ──────────────────────────────────────────────────
+wrap.addEventListener('mousedown', e => {
+  if (configMode) return;
+  if (e.target.closest('.room-poly') || e.target.closest('.furniture-item')) return;
+  dragging = true; dragMoved = false;
+  startX = e.clientX - posX; startY = e.clientY - posY;
+  document.body.className = (nightMode ? 'night ' : '') + 'grabbing';
+});
+window.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  posX = e.clientX - startX; posY = e.clientY - startY;
+  dragMoved = true; applyTransform(false);
+});
+window.addEventListener('mouseup', () => {
+  if (dragging){ dragging = false; document.body.className = (nightMode ? 'night ' : '') + (configMode ? 'crosshair' : 'grab'); }
+});
+
+wrap.addEventListener('touchstart', e => {
+  if (configMode) return;
+  const t = e.touches[0]; dragging = true;
+  startX = t.clientX - posX; startY = t.clientY - posY;
+}, { passive: true });
+window.addEventListener('touchmove', e => {
+  if (!dragging) return;
+  const t = e.touches[0]; posX = t.clientX - startX; posY = t.clientY - startY;
+  applyTransform(false);
+}, { passive: true });
+window.addEventListener('touchend', () => { dragging = false; });
+
+wrap.addEventListener('wheel', e => {
+  e.preventDefault();
+  scale = Math.min(2.4, Math.max(0.3, scale + (e.deltaY > 0 ? -0.08 : 0.08)));
+  applyTransform(true);
+}, { passive: false });
+document.getElementById('btn-zoom-in').onclick  = () => { scale = Math.min(2.4, scale + 0.15); applyTransform(true); };
+document.getElementById('btn-zoom-out').onclick = () => { scale = Math.max(0.3, scale - 0.15); applyTransform(true); };
+
+// ── ROOM CARD ─────────────────────────────────────────────────
+function openRoom(room){
+  if (configMode) return;
+
+  const hasResident = room.resident && room.resident !== '—';
+  const profile = document.getElementById('fc-profile');
+  const plain   = document.getElementById('fc-plain');
+
+  if (hasResident) {
+    profile.style.display = '';
+    plain.style.display   = 'none';
+
+    // avatar: photo or emoji
+    const avatarEl = document.getElementById('fc-avatar');
+    if (room.photo) {
+      avatarEl.innerHTML = `<img class="fc-photo" src="${room.photo}" alt="${room.resident}">`;
+    } else {
+      avatarEl.innerHTML = `<span class="fc-emoji-big">${room.emoji}</span>`;
+    }
+
+    document.getElementById('fc-resident-name').textContent = room.resident;
+
+    // meta: room + area
+    const metaParts = [];
+    if (room.num !== '—') metaParts.push('Zimmer ' + room.num);
+    if (room.area && room.area !== '—') metaParts.push(room.area);
+    document.getElementById('fc-meta').textContent = metaParts.join(' · ');
+
+    // tags
+    const tagsEl = document.getElementById('fc-tags');
+    if (room.tags && room.tags.length) {
+      tagsEl.innerHTML = room.tags.map(t => `<span class="fc-tag">${t}</span>`).join('');
+      tagsEl.style.display = '';
+    } else { tagsEl.style.display = 'none'; }
+
+    // links — rendered as small emoji icons, absolutely positioned
+    const linksEl = document.getElementById('fc-links');
+    if (room.links) {
+      linksEl.innerHTML = Object.entries(room.links).map(([type, url]) =>
+        `<a class="fc-link-icon fc-link-${type}" href="${url}" target="_blank" rel="noopener" title="${type}">${
+          type === 'soundcloud' ? '&#x2601;&#xFE0E;' : '&#x1F517;'
+        }</a>`
+      ).join('');
+      linksEl.style.display = '';
+    } else { linksEl.style.display = 'none'; }
+
+    // lore
+    const loreEl = document.getElementById('fc-lore');
+    loreEl.textContent = room.lore || '';
+    loreEl.style.display = room.lore ? '' : 'none';
+
+  } else {
+    profile.style.display = 'none';
+    plain.style.display   = '';
+    document.getElementById('fc-num').textContent  = room.num !== '—' ? 'Zimmer ' + room.num : room.name;
+    document.getElementById('fc-name').textContent = room.name;
+    document.getElementById('fc-area').textContent = room.area !== '—' ? room.area : '';
+    const loreEl = document.getElementById('fc-lore-plain');
+    if (loreEl) { loreEl.textContent = room.lore || ''; loreEl.style.display = room.lore ? '' : 'none'; }
+  }
+
+  focus.classList.add('active');
+  hint.classList.add('hidden');
+}
+document.getElementById('close-btn').onclick = () => focus.classList.remove('active');
+
+// ── NIGHT MODE ────────────────────────────────────────────────
+let nightMode = false;
+document.getElementById('night-btn').addEventListener('click', () => {
+  nightMode = !nightMode;
+  document.getElementById('night-btn').classList.toggle('active', nightMode);
+  const cursorClass = configMode ? 'crosshair' : 'grab';
+  document.body.className = (nightMode ? 'night ' : '') + cursorClass;
+  renderAll();
+});
+
+// ── CONFIG TOGGLE ─────────────────────────────────────────────
+cfgBtn.addEventListener('click', () => {
+  configMode = !configMode;
+  cfgBtn.classList.toggle('active', configMode);
+  panel.classList.toggle('visible', configMode);
+  svg.classList.toggle('editing', configMode);
+  focus.classList.remove('active');
+  const night = nightMode ? 'night ' : '';
+  if (configMode){
+    document.body.className = night + 'crosshair';
+    hint.classList.add('hidden');
+    onConfigOpen();
+  } else {
+    document.body.className = night + 'grab';
+    onConfigClose();
+    renderAll();
+  }
+});
