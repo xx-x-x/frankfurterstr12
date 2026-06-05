@@ -444,6 +444,15 @@
 
       // ── idle: check if it's time to start an activity ─────────
       if (c.state === "idle") {
+        // spawn yoga/meditation particles while lounging at room centre
+        const IDLE_EMOJIS = ["🧘", "🧘‍♀️", "🌿", "✨", "🌸", "🧘‍♂️"];
+        if (!c.nextIdleParticle || now >= c.nextIdleParticle) {
+          if (c.el && parseFloat(c.el.style.opacity || 1) > 0.5) {
+            const em = IDLE_EMOJIS[Math.floor(Math.random() * IDLE_EMOJIS.length)];
+            spawnParticle(c.pos.x, c.pos.y - 7, em);
+          }
+          c.nextIdleParticle = now + 2200 + Math.random() * 800;
+        }
         if (now < c.nextActivity) continue;
         const act = pickActivity(c.def);
         c.waypoints =
