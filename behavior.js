@@ -244,6 +244,14 @@
         maxMs: 12000,
         weight: 1,
       },
+      {
+        id: "joint",
+        destPos: { x: 330.0, y: 370.0 },
+        minMs: 10000,
+        maxMs: 18000,
+        weight: 1,
+        isJoint: true,
+      },
     ],
     zimmer2: [
       {
@@ -262,6 +270,14 @@
         weight: 2,
         isDesk: true,
       },
+      {
+        id: "joint",
+        destPos: { x: 430.0, y: 360.0 },
+        minMs: 10000,
+        maxMs: 18000,
+        weight: 1,
+        isJoint: true,
+      },
     ],
     zimmer3: [
       {
@@ -279,6 +295,14 @@
         maxMs: 12000,
         weight: 2,
         isDesk: true,
+      },
+      {
+        id: "joint",
+        destPos: { x: 520.0, y: 355.0 },
+        minMs: 10000,
+        maxMs: 18000,
+        weight: 1,
+        isJoint: true,
       },
     ],
     zimmer4: [
@@ -305,6 +329,14 @@
         maxMs: 12000,
         weight: 2,
         isDesk: true,
+      },
+      {
+        id: "joint",
+        destPos: { x: 650.0, y: 375.0 },
+        minMs: 10000,
+        maxMs: 18000,
+        weight: 1,
+        isJoint: true,
       },
     ],
   };
@@ -539,6 +571,21 @@
       x: ex,
       y: ey,
       onArrive(c, now) {
+        if (activity.isJoint) {
+          // 🌿 Joint rolling: first show the rolling emoji, then smoke fills the room
+          spawnParticle(ex, ey - 7, "🌿");
+          setTimeout(() => { if (c.state === "waiting") spawnParticle(ex, ey - 7, "🔥"); }, 800);
+          setTimeout(() => {
+            if (c.state === "waiting") {
+              spawnParticle(ex, ey - 7, "😮‍💨");
+              spawnSmokeActivity(ex, ey, dur - 2000);
+            }
+          }, 1600);
+          c.state = "waiting";
+          c.waitUntil = now + dur;
+          return;
+        }
+
         const DESK_EMOJIS = ["💻", "📖", "✏️", "📝", "💻", "📖"];
         const customEmoji = activity.emoji;
         const firstEmoji = activity.isSleep ? "💤" : (customEmoji || DESK_EMOJIS[0]);
@@ -791,7 +838,7 @@
         const act = c.activityQueue.length ? c.activityQueue.shift() : pickActivity(c.def);
         c.currentActivity = act;
         c.waypoints =
-          act.isSleep || act.isDesk
+          act.isSleep || act.isDesk || act.isJoint
             ? buildHomeWaypoints(c.def, act)
             : buildWaypoints(c.def, act);
         c.wpIdx = 0;
