@@ -388,8 +388,9 @@
       id: "emil",
       emoji: "🧔",
       image: "emil.png",
-      imgW: 20,
-      imgH: 15,
+      imgW: 630,
+      imgH: 472,
+      imgScale: 20 / 630,
       homeRoom: "zimmer4",
       homePos: { x: 630, y: 390 },
     },
@@ -844,9 +845,10 @@
           const w = def.imgW,
             h = def.imgH;
           el = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          const s = def.imgScale || 1;
           el.setAttribute(
             "transform",
-            `translate(${def.homePos.x},${def.homePos.y})`,
+            `translate(${def.homePos.x},${def.homePos.y}) scale(${s})`,
           );
           el.setAttribute("pointer-events", "none");
           el.dataset.charId = def.id;
@@ -896,9 +898,10 @@
 
   function setElPos(c, bob) {
     if (c.def.image) {
+      const s = c.def.imgScale || 1;
       c.el.setAttribute(
         "transform",
-        `translate(${c.pos.x.toFixed(1)},${(c.pos.y + bob).toFixed(1)})`,
+        `translate(${c.pos.x.toFixed(1)},${(c.pos.y + bob).toFixed(1)}) scale(${s})`,
       );
     } else {
       c.el.setAttribute("x", c.pos.x.toFixed(1));
