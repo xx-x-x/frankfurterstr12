@@ -81,21 +81,29 @@
     return found;
   }
 
-  // Midpoint of the door panel (center of the opening)
+  // Centre of the wall gap (midpoint of the panel in its CLOSED position)
   function doorMidpoint(doorIdx) {
-    const { hinge: H, swing: S } = DOORS[doorIdx];
-    return { x: (H.x + S.x) / 2, y: (H.y + S.y) / 2 };
+    const door = DOORS[doorIdx];
+    const { hinge: H, swing: S } = door;
+    const openAng = Math.atan2(S.y - H.y, S.x - H.x);
+    const closedAng = door.flip ? openAng + Math.PI / 2 : openAng - Math.PI / 2;
+    const r = Math.sqrt((S.x - H.x) ** 2 + (S.y - H.y) ** 2);
+    return {
+      x: H.x + (r / 2) * Math.cos(closedAng),
+      y: H.y + (r / 2) * Math.sin(closedAng),
+    };
   }
 
-  // Position `dist` units perpendicular to the door panel, on the side of `roomId`
+  // Position `dist` units perpendicular to the WALL (closed panel), on the side of `roomId`
   function doorApproachPos(doorIdx, roomId, dist) {
-    const { hinge: H, swing: S } = DOORS[doorIdx];
+    const door = DOORS[doorIdx];
+    const { hinge: H, swing: S } = door;
     const M = doorMidpoint(doorIdx);
-    // Perpendicular to panel direction
-    const pdx = S.x - H.x, pdy = S.y - H.y;
-    const plen = Math.sqrt(pdx * pdx + pdy * pdy) || 1;
-    const perp1 = { x: -pdy / plen, y: pdx / plen };
-    const perp2 = { x: pdy / plen, y: -pdx / plen };
+    // Use the CLOSED panel direction so the perpendicular is truly through the gap
+    const openAng = Math.atan2(S.y - H.y, S.x - H.x);
+    const closedAng = door.flip ? openAng + Math.PI / 2 : openAng - Math.PI / 2;
+    const perp1 = { x: -Math.sin(closedAng), y: Math.cos(closedAng) };
+    const perp2 = { x: Math.sin(closedAng), y: -Math.cos(closedAng) };
     const room = ROOMS.find((r) => r.id === roomId);
     const C = room ? centroid(room.points) : H;
     // Choose the perpendicular that points toward the room's centroid
