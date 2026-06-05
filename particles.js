@@ -10,41 +10,14 @@ const FONT_SIZE = 13;
 // ── SMOKE PHYSICS ─────────────────────────────────────────────
 const SMOKE_LIFE_S   = 22;   // very long — clouds linger and slowly fade
 const SMOKE_INIT_SPD = 18;   // initial spread speed (SVG units/sec)
-const SMOKE_DAMP     = 0.55; // velocity halving rate per second (exponential)
+const SMOKE_DAMP     = 0.55; // velocity damping per second (exponential)
 const SMOKE_SIZE     = 22;   // emoji size in SVG units
 const SMOKE_REPEL_R  = 28;   // repulsion radius between clouds (SVG units)
 const SMOKE_REPEL_F  = 22;   // repulsion force magnitude
-const DOOR_PASS_R    = 18;   // distance to open door gap that allows passthrough
 
 const _particles     = [];   // normal emoji particles
 const _smoke         = [];   // smoke cloud particles (separate for O(n²) repulsion)
 let   _ptLastTime    = null;
-
-// ── CACHED DOOR GEOMETRY ──────────────────────────────────────
-// Computed once on first smoke spawn, since doors don't move.
-let _doorGeoCache = null;
-
-function _buildDoorGeo() {
-  _doorGeoCache = DOORS.map((door, i) => {
-    const { hinge: H, swing: S } = door;
-    const openAng   = Math.atan2(S.y - H.y, S.x - H.x);
-    const closedAng = door.flip ? openAng + Math.PI / 2 : openAng - Math.PI / 2;
-    const r         = Math.sqrt((S.x - H.x) ** 2 + (S.y - H.y) ** 2);
-    const mid       = { x: H.x + r / 2 * Math.cos(closedAng), y: H.y + r / 2 * Math.sin(closedAng) };
-
-    // find the two rooms on either side via ray-sampling
-    const found = [];
-    for (const [dx, dy] of [[0,-1],[0,1],[-1,0],[1,0],[-1,-1],[1,-1],[-1,1],[1,1]]) {
-      for (const d of [6, 10, 15, 20, 28]) {
-        const pt = { x: H.x + dx * d, y: H.y + dy * d };
-        const room = ROOMS.find(r => r.points.length >= 3 && _ptInPoly(pt, r.points));
-        if (room && !found.includes(room.id)) { found.push(room.id); break; }
-      }
-      if (found.length === 2) break;
-    }
-    return { mid, rooms: found };
-  });
-}
 
 function _ptInPoly(pt, poly) {
   let inside = false;
@@ -54,6 +27,11 @@ function _ptInPoly(pt, poly) {
       inside = !inside;
   }
   return inside;
+}
+
+// Returns true if pt is inside any room polygon
+function _inAnyRoom(pt) {
+  return ROOMS.some(r => r.points.length >= 3 && _ptInPoly(pt, r.points));
 }
 
 // ── NORMAL PARTICLE ───────────────────────────────────────────
@@ -69,8 +47,7 @@ function spawnParticle(x, y, emoji) {
 }
 
 // ── SMOKE CLOUD ───────────────────────────────────────────────
-function _spawnSmokeCloud(ox, oy, roomId) {
-  if (!_doorGeoCache) _buildDoorGeo();
+function _spawnSmokeCloud(ox, oy) {
   const angle = Math.random() * Math.PI * 2;
   const speed = SMOKE_INIT_SPD * (0.5 + Math.random() * 1.0);
   const el = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -80,16 +57,16 @@ function _spawnSmokeCloud(ox, oy, roomId) {
   el.setAttribute('user-select', 'none');
   el.textContent = '☁️';
   particlesGrp.appendChild(el);
-  _smoke.push({ el, x: ox, y: oy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, age: 0, roomId });
+  _smoke.push({ el, x: ox, y: oy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, age: 0 });
 }
 
 // Trigger a room-filling smoke burst; spawns waves for durationMs
-function spawnSmokeActivity(ox, oy, roomId, durationMs) {
+function spawnSmokeActivity(ox, oy, durationMs) {
   const PER_WAVE = 5;
   const INTERVAL = 1100;
 
   function wave() {
-    for (let i = 0; i < PER_WAVE; i++) setTimeout(() => _spawnSmokeCloud(ox, oy, roomId), i * 90);
+    for (let i = 0; i < PER_WAVE; i++) setTimeout(() => _spawnSmokeCloud(ox, oy), i * 90);
   }
 
   wave();
@@ -138,54 +115,19 @@ function _tickSmoke(dt) {
     const nx = p.x + p.vx * dt;
     const ny = p.y + p.vy * dt;
 
-    // ── room containment with door passthrough ─────────────────
-    const room = ROOMS.find(r => r.id === p.roomId);
-    let newX = p.x, newY = p.y, newRoomId = p.roomId;
-
-    if (room) {
-      let passedDoor = false;
-
-      // check if near an open door gap → allow crossing
-      for (let di = 0; di < DOORS.length; di++) {
-        if (!DOORS[di].open) continue;
-        const geo = _doorGeoCache[di];
-        if (!geo.rooms.includes(p.roomId)) continue;
-        const ddx = p.x - geo.mid.x, ddy = p.y - geo.mid.y;
-        if (ddx * ddx + ddy * ddy < DOOR_PASS_R * DOOR_PASS_R) {
-          // near an open door — allow free movement, switch room if needed
-          const otherId = geo.rooms.find(r => r !== p.roomId);
-          const other   = otherId && ROOMS.find(r => r.id === otherId);
-          if (other && _ptInPoly({ x: nx, y: ny }, other.points)) {
-            newX = nx; newY = ny; newRoomId = otherId;
-          } else {
-            newX = nx; newY = ny; // still in door zone, accept freely
-          }
-          passedDoor = true;
-          break;
-        }
-      }
-
-      if (!passedDoor) {
-        // standard containment: try full move, then axis-separated bounces
-        if (_ptInPoly({ x: nx, y: ny }, room.points)) {
-          newX = nx; newY = ny;
-        } else if (_ptInPoly({ x: nx, y: p.y }, room.points)) {
-          newX = nx; newY = p.y;
-          p.vy *= -0.4;
-        } else if (_ptInPoly({ x: p.x, y: ny }, room.points)) {
-          newX = p.x; newY = ny;
-          p.vx *= -0.4;
-        } else {
-          // fully blocked — bounce back softly
-          p.vx *= -0.4;
-          p.vy *= -0.4;
-        }
-      }
+    // ── room containment — bounce off any wall ─────────────────
+    if (_inAnyRoom({ x: nx, y: ny })) {
+      p.x = nx; p.y = ny;
+    } else if (_inAnyRoom({ x: nx, y: p.y })) {
+      p.x = nx;
+      p.vy *= -0.4;
+    } else if (_inAnyRoom({ x: p.x, y: ny })) {
+      p.y = ny;
+      p.vx *= -0.4;
     } else {
-      newX = nx; newY = ny;
+      p.vx *= -0.4;
+      p.vy *= -0.4;
     }
-
-    p.x = newX; p.y = newY; p.roomId = newRoomId;
 
     // slow linear fade over full lifetime
     const op = Math.max(0, 1 - p.age / SMOKE_LIFE_S);

@@ -559,12 +559,13 @@
   }
 
   // ── HOME WAYPOINT BUILDER ─────────────────────────────────────
-  function buildHomeWaypoints(charDef, activity) {
+  function buildHomeWaypoints(charDef, activity, char) {
     const wp = [];
     const dur =
       activity.minMs + Math.random() * (activity.maxMs - activity.minMs);
-    const ex = activity.destPos.x;
-    const ey = activity.destPos.y;
+    // Joint: smoke wherever the character currently stands, no walking
+    const ex = (activity.isJoint && char) ? char.pos.x : activity.destPos.x;
+    const ey = (activity.isJoint && char) ? char.pos.y : activity.destPos.y;
 
     wp.push({ x: ex, y: ey });
     wp.push({
@@ -578,7 +579,7 @@
           setTimeout(() => {
             if (c.state === "waiting") {
               spawnParticle(jx, jy - 7, "😮‍💨");
-              spawnSmokeActivity(jx, jy, c.def.homeRoom, dur - 2000);
+              spawnSmokeActivity(jx, jy, dur - 2000);
             }
           }, 1600);
           c.state = "waiting";
@@ -839,7 +840,7 @@
         c.currentActivity = act;
         c.waypoints =
           act.isSleep || act.isDesk || act.isJoint
-            ? buildHomeWaypoints(c.def, act)
+            ? buildHomeWaypoints(c.def, act, c)
             : buildWaypoints(c.def, act);
         c.wpIdx = 0;
         c.distMoved = 0;
