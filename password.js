@@ -1,26 +1,24 @@
-// password.js — emoji code gate
+// password.js — emoji code gate with numpad
 
 (function () {
   'use strict';
 
-  // ── THE CODE ──────────────────────────────────────────────────
-  // 10 emojis in order. User can type anything; we check the last
-  // N chars of their input for this exact sequence.
   const CODE = '🔑🔑🔑🎵🎵🎵';
 
-  // Skip gate if already unlocked in this session
   if (sessionStorage.getItem('pw_ok') === '1') return;
 
-  // ── OVERLAY HTML ──────────────────────────────────────────────
+  // 9 pad emojis — 3×3 grid, includes 🔑 and 🎵
+  const PAD = ['🌊','⚡','🦋', '🍄','🔑','🌙', '🫧','🎵','🦊'];
+
+  // ── OVERLAY ───────────────────────────────────────────────────
   const overlay = document.createElement('div');
   overlay.id = 'pw-overlay';
   overlay.innerHTML = `
     <div id="pw-box">
       <div id="pw-title">frankfurterstr12</div>
       <div id="pw-cells"></div>
-      <input id="pw-input" type="text" autocomplete="off" autocorrect="off"
-             spellcheck="false" inputmode="text" placeholder=" ">
-      <div id="pw-shake-hint">enter the code</div>
+      <div id="pw-pad"></div>
+      <button id="pw-del">⌫</button>
     </div>
   `;
   document.body.appendChild(overlay);
@@ -38,79 +36,83 @@
     #pw-overlay.unlocking { opacity: 0; pointer-events: none; }
 
     #pw-box {
-      display: flex; flex-direction: column; align-items: center; gap: 28px;
+      display: flex; flex-direction: column; align-items: center; gap: 22px;
       user-select: none;
     }
 
     #pw-title {
       font-family: 'Unbounded', sans-serif;
-      font-size: clamp(1rem, 4vw, 1.6rem);
+      font-size: clamp(1rem, 4vw, 1.5rem);
       font-weight: 200;
       letter-spacing: 0.18em;
       color: #c8b89a;
       text-transform: lowercase;
     }
 
-    #pw-cells {
-      display: flex; gap: 8px;
-    }
-
+    /* display cells */
+    #pw-cells { display: flex; gap: 7px; }
     .pw-cell {
-      width: 36px; height: 42px;
-      border: 1px solid #3a3a36;
-      border-radius: 4px;
+      width: 38px; height: 44px;
+      border: 1px solid #2e2d2a;
+      border-radius: 5px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 18px;
-      color: #c8b89a;
-      background: #1c1b18;
+      font-size: 19px;
+      background: #1a1917;
       transition: border-color 0.15s, background 0.15s;
-      overflow: hidden;
     }
-    .pw-cell.active {
-      border-color: #c8b89a;
-      background: #232118;
-    }
-    .pw-cell.correct {
-      border-color: #6aaa64;
-      background: #1a2a1a;
-    }
-    .pw-cell.wrong {
-      border-color: #c0392b;
-      background: #2a1a1a;
-      animation: pw-shake 0.35s ease;
+    .pw-cell.filled  { border-color: #4a4840; background: #222019; }
+    .pw-cell.correct { border-color: #5a9a54; background: #1a2419; }
+    .pw-cell.wrong   {
+      border-color: #a03030; background: #2a1919;
+      animation: pw-shake 0.32s ease;
     }
 
-    #pw-input {
-      position: absolute; opacity: 0; width: 1px; height: 1px;
-      pointer-events: none;
+    /* numpad */
+    #pw-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
     }
+    .pw-btn {
+      width: 62px; height: 62px;
+      border: 1px solid #2e2d2a;
+      border-radius: 8px;
+      background: #1a1917;
+      font-size: 26px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.1s, transform 0.08s, border-color 0.1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pw-btn:hover  { background: #242220; border-color: #4a4840; }
+    .pw-btn:active { background: #2e2b26; transform: scale(0.92); }
 
-    #pw-shake-hint {
-      font-size: 0.62rem;
-      letter-spacing: 0.18em;
-      color: #4a4a44;
-      text-transform: uppercase;
-      height: 14px;
-      transition: color 0.3s;
+    #pw-del {
+      background: none; border: none;
+      color: #4a4840; font-size: 1.1rem;
+      cursor: pointer; letter-spacing: 0.05em;
+      padding: 2px 8px;
+      font-family: 'DM Mono', monospace;
+      transition: color 0.15s;
     }
-    #pw-shake-hint.visible { color: #c0392b; }
+    #pw-del:hover { color: #c8b89a; }
 
     @keyframes pw-shake {
       0%,100%{ transform: translateX(0); }
-      20%    { transform: translateX(-6px); }
-      40%    { transform: translateX(6px); }
+      20%    { transform: translateX(-7px); }
+      40%    { transform: translateX(7px); }
       60%    { transform: translateX(-4px); }
       80%    { transform: translateX(4px); }
     }
   `;
   document.head.appendChild(style);
 
-  // ── CELLS ─────────────────────────────────────────────────────
-  const CODE_LEN = [...CODE].length; // count grapheme clusters (emoji-safe)
+  // ── BUILD UI ──────────────────────────────────────────────────
+  const CODE_LEN = [...CODE].length;
   const codeArr  = [...CODE];
   const cellsEl  = document.getElementById('pw-cells');
-  const inputEl  = document.getElementById('pw-input');
-  const hintEl   = document.getElementById('pw-shake-hint');
+  const padEl    = document.getElementById('pw-pad');
+  const delBtn   = document.getElementById('pw-del');
 
   for (let i = 0; i < CODE_LEN; i++) {
     const c = document.createElement('div');
@@ -118,71 +120,62 @@
     cellsEl.appendChild(c);
   }
 
-  function cells() { return cellsEl.querySelectorAll('.pw-cell'); }
+  PAD.forEach(emoji => {
+    const btn = document.createElement('button');
+    btn.className = 'pw-btn';
+    btn.textContent = emoji;
+    btn.addEventListener('click', () => pushEmoji(emoji));
+    padEl.appendChild(btn);
+  });
 
-  // ── INPUT TRACKING ────────────────────────────────────────────
-  // We keep a rolling buffer of grapheme clusters (emoji-aware).
-  const Seg = typeof Intl !== 'undefined' && Intl.Segmenter
-    ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
-    : null;
-
-  function splitGraphemes(str) {
-    if (Seg) return [...Seg.segment(str)].map(s => s.segment);
-    // fallback: naive spread (works for BMP emoji)
-    return [...str];
-  }
-
-  let buffer = []; // last CODE_LEN grapheme clusters typed
+  // ── BUFFER ────────────────────────────────────────────────────
+  let buffer = [];
   let shakeTimer = null;
 
+  function pushEmoji(e) {
+    buffer.push(e);
+    if (buffer.length > CODE_LEN) buffer.shift();
+    updateCells();
+    if (buffer.length === CODE_LEN) checkCode();
+  }
+
+  delBtn.addEventListener('click', () => {
+    buffer.pop();
+    updateCells();
+  });
+
   function updateCells() {
-    const cs = cells();
-    const len = buffer.length;
+    const cs = cellsEl.querySelectorAll('.pw-cell');
     cs.forEach((c, i) => {
-      const bi = len - CODE_LEN + i; // index into buffer
-      c.classList.remove('active', 'correct', 'wrong');
-      if (bi < 0 || bi >= len) {
-        c.textContent = '';
-      } else {
-        c.textContent = buffer[bi];
-        // Only mark correct/wrong when all 10 are filled
-        if (len >= CODE_LEN) {
-          c.classList.add(buffer[bi] === codeArr[i] ? 'correct' : 'wrong');
-        } else {
-          c.classList.add('active');
-        }
-      }
+      c.classList.remove('filled', 'correct', 'wrong');
+      c.textContent = buffer[i] || '';
+      if (buffer[i]) c.classList.add('filled');
     });
   }
 
   function checkCode() {
-    if (buffer.length < CODE_LEN) return;
-    const last = buffer.slice(-CODE_LEN);
-    if (last.join('') === CODE) {
-      sessionStorage.setItem('pw_ok', '1');
-      overlay.classList.add('unlocking');
-      setTimeout(() => overlay.remove(), 750);
-    } else if (buffer.length >= CODE_LEN) {
-      // Flash wrong state
-      hintEl.classList.add('visible');
+    if (buffer.join('') === CODE) {
+      // mark all correct before fading
+      cellsEl.querySelectorAll('.pw-cell').forEach(c => {
+        c.classList.remove('filled', 'wrong');
+        c.classList.add('correct');
+      });
+      setTimeout(() => {
+        sessionStorage.setItem('pw_ok', '1');
+        overlay.classList.add('unlocking');
+        setTimeout(() => overlay.remove(), 750);
+      }, 400);
+    } else {
+      cellsEl.querySelectorAll('.pw-cell').forEach(c => {
+        c.classList.remove('filled', 'correct');
+        c.classList.add('wrong');
+      });
       if (shakeTimer) clearTimeout(shakeTimer);
-      shakeTimer = setTimeout(() => hintEl.classList.remove('visible'), 1200);
+      shakeTimer = setTimeout(() => {
+        buffer = [];
+        updateCells();
+      }, 500);
     }
   }
-
-  inputEl.addEventListener('input', () => {
-    const glyphs = splitGraphemes(inputEl.value);
-    buffer = [...buffer, ...glyphs].slice(-CODE_LEN * 3); // keep rolling window
-    inputEl.value = ''; // clear so we always capture new input
-    updateCells();
-    checkCode();
-  });
-
-  // Focus input on any interaction
-  function focus() { inputEl.focus({ preventScroll: true }); }
-  overlay.addEventListener('click', focus);
-  overlay.addEventListener('touchstart', focus, { passive: true });
-  window.addEventListener('keydown', focus);
-  setTimeout(focus, 100);
 
 })();
