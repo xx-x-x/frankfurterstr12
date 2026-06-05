@@ -466,7 +466,8 @@ let WINDOWS = [
     "b": {
       "x": 266,
       "y": 413
-    }
+    },
+    "open": false
   },
   {
     "a": {
@@ -476,7 +477,8 @@ let WINDOWS = [
     "b": {
       "x": 455,
       "y": 264
-    }
+    },
+    "open": false
   },
   {
     "a": {
@@ -486,7 +488,8 @@ let WINDOWS = [
     "b": {
       "x": 546,
       "y": 267
-    }
+    },
+    "open": true
   },
   {
     "a": {
@@ -496,7 +499,8 @@ let WINDOWS = [
     "b": {
       "x": 702,
       "y": 392
-    }
+    },
+    "open": false
   },
   {
     "a": {
@@ -506,7 +510,8 @@ let WINDOWS = [
     "b": {
       "x": 704,
       "y": 455
-    }
+    },
+    "open": false
   },
   {
     "a": {
@@ -516,7 +521,8 @@ let WINDOWS = [
     "b": {
       "x": 610,
       "y": 556
-    }
+    },
+    "open": false
   },
   {
     "a": {
@@ -526,7 +532,8 @@ let WINDOWS = [
     "b": {
       "x": 395,
       "y": 559
-    }
+    },
+    "open": false
   },
   {
     "a": {
@@ -536,7 +543,8 @@ let WINDOWS = [
     "b": {
       "x": 323,
       "y": 559
-    }
+    },
+    "open": false
   },
   {
     "a": {
@@ -546,7 +554,8 @@ let WINDOWS = [
     "b": {
       "x": 284,
       "y": 453
-    }
+    },
+    "open": false
   }
 ];
 let FURNITURE = [
@@ -1955,4 +1964,26 @@ let FURNITURE = [
       }
     ]
   },
+  {
+    "id": "z1-couch",
+    "name": "Couch",
+    "imgSrc": "couch.png",
+    "x": 350,
+    "y": 305,
+    "w": 57,
+    "h": 31,
+    "rotation": 86.09051903064915,
+    "locked": true
+  },
+  {
+    "id": "z4-couch",
+    "name": "Couch",
+    "imgSrc": "couch.png",
+    "x": 565.0253052757462,
+    "y": 309.3821835710198,
+    "w": 62.949389448507716,
+    "h": 34.23563285796034,
+    "rotation": -91.9347838671995,
+    "locked": true
+  }
 ];

@@ -161,6 +161,212 @@ const CHARACTER_PARTS = {
       "rotateMin": -25,
       "rotateMax": 25
     }
+  ],
+  "thief": [
+    {
+      "id": "cp-1780651340159",
+      "name": "hind leg",
+      "clipPoints": [
+        {
+          "x": 0.5641467524509803,
+          "y": 0.5082405821917808
+        },
+        {
+          "x": 0.5641467524509803,
+          "y": 0.5082405821917808
+        },
+        {
+          "x": 0.5077742034313726,
+          "y": 0.6657748287671232
+        },
+        {
+          "x": 0.5077742034313726,
+          "y": 0.6657748287671232
+        },
+        {
+          "x": 0.6597349877450981,
+          "y": 0.8849529109589042
+        },
+        {
+          "x": 0.6597349877450981,
+          "y": 0.8849529109589042
+        },
+        {
+          "x": 0.5764016544117647,
+          "y": 0.9397474315068494
+        },
+        {
+          "x": 0.5764016544117647,
+          "y": 0.9397474315068494
+        },
+        {
+          "x": 0.588656556372549,
+          "y": 0.9762771118721462
+        },
+        {
+          "x": 0.588656556372549,
+          "y": 0.9762771118721462
+        },
+        {
+          "x": 0.8067938112745098,
+          "y": 0.9397474315068494
+        },
+        {
+          "x": 0.8067938112745098,
+          "y": 0.9397474315068494
+        },
+        {
+          "x": 0.7161075367647058,
+          "y": 0.5995647831050228
+        },
+        {
+          "x": 0.7161075367647058,
+          "y": 0.5995647831050228
+        },
+        {
+          "x": 0.767578125,
+          "y": 0.4077839611872146
+        },
+        {
+          "x": 0.767578125,
+          "y": 0.4077839611872146
+        },
+        {
+          "x": 0.713656556372549,
+          "y": 0.4055008561643836
+        },
+        {
+          "x": 0.713656556372549,
+          "y": 0.4055008561643836
+        },
+        {
+          "x": 0.5788526348039216,
+          "y": 0.4420305365296804
+        },
+        {
+          "x": 0.5788526348039216,
+          "y": 0.4420305365296804
+        },
+        {
+          "x": 0.5690487132352942,
+          "y": 0.4831264269406393
+        },
+        {
+          "x": 0.5690487132352942,
+          "y": 0.4831264269406393
+        }
+      ],
+      "animType": "rotate",
+      "speed": 0.35,
+      "easing": "smooth",
+      "zIndex": 0,
+      "anchorX": 0.6597349877450981,
+      "anchorY": 0.4443136415525114,
+      "rotateMin": -25,
+      "rotateMax": 25
+    },
+    {
+      "id": "cp-1780651395810",
+      "name": "part",
+      "clipPoints": [
+        {
+          "x": 0.7332643995098039,
+          "y": 0.380386700913242
+        },
+        {
+          "x": 0.7332643995098039,
+          "y": 0.380386700913242
+        },
+        {
+          "x": 0.6499310661764706,
+          "y": 0.4055008561643836
+        },
+        {
+          "x": 0.6499310661764706,
+          "y": 0.4055008561643836
+        },
+        {
+          "x": 0.6180683210784313,
+          "y": 0.4351812214611872
+        },
+        {
+          "x": 0.6180683210784313,
+          "y": 0.4351812214611872
+        },
+        {
+          "x": 0.5813036151960784,
+          "y": 0.4762771118721461
+        },
+        {
+          "x": 0.5813036151960784,
+          "y": 0.4762771118721461
+        },
+        {
+          "x": 0.5347349877450981,
+          "y": 0.565318207762557
+        },
+        {
+          "x": 0.5347349877450981,
+          "y": 0.565318207762557
+        },
+        {
+          "x": 0.5102251838235294,
+          "y": 0.6657748287671232
+        },
+        {
+          "x": 0.5102251838235294,
+          "y": 0.6657748287671232
+        },
+        {
+          "x": 0.6597349877450981,
+          "y": 0.8849529109589042
+        },
+        {
+          "x": 0.6597349877450981,
+          "y": 0.8849529109589042
+        },
+        {
+          "x": 0.588656556372549,
+          "y": 0.9488798515981736
+        },
+        {
+          "x": 0.588656556372549,
+          "y": 0.9488798515981736
+        },
+        {
+          "x": 0.5862055759803921,
+          "y": 0.9762771118721462
+        },
+        {
+          "x": 0.5862055759803921,
+          "y": 0.9762771118721462
+        },
+        {
+          "x": 0.7724800857843137,
+          "y": 0.9648615867579908
+        },
+        {
+          "x": 0.7724800857843137,
+          "y": 0.9648615867579908
+        },
+        {
+          "x": 0.8435585171568627,
+          "y": 0.8484232305936074
+        },
+        {
+          "x": 0.8435585171568627,
+          "y": 0.8484232305936074
+        }
+      ],
+      "animType": "rotate",
+      "speed": 0.35,
+      "easing": "smooth",
+      "zIndex": 100000,
+      "anchorX": 0.6768918504901961,
+      "anchorY": 0.4283319063926941,
+      "rotateMin": -25,
+      "rotateMax": 25
+    }
   ]
 };
 
@@ -256,17 +462,16 @@ function renderCharacterParts(){
   const svgEl = document.getElementById('room-svg');
   if (!svgEl) return;
   document.querySelectorAll('[id^="cp-clip-"], [id^="cp-base-hole-"]').forEach(el => el.remove());
-  // Also reset any base image clips left from a previous render
   document.querySelectorAll('.char-base-img').forEach(el => el.removeAttribute('clip-path'));
+  // Remove z-index layer groups from previous render
+  document.querySelectorAll('.cp-z-layer').forEach(el => el.remove());
 
-  // easing → SVG calcMode / keySplines
   function easingAttrs(easing){
     if (easing === 'linear') return { calcMode: 'linear', keySplines: null };
     if (easing === 'bounce') return { calcMode: 'spline', keySplines: '0.36 0 0.66 -0.56; 0.36 0 0.66 -0.56' };
     return { calcMode: 'spline', keySplines: '0.45 0 0.55 1; 0.45 0 0.55 1' };
   }
 
-  // Find behavior character groups (created by behavior.js as <g data-home-room="...">)
   const behaviorGrp = document.getElementById('behavior-group');
 
   ROOMS.forEach(room => {
@@ -274,51 +479,61 @@ function renderCharacterParts(){
     const parts = CHARACTER_PARTS[room.id];
     if (!parts || !parts.length) return;
 
-    // Find the walking character's <g> whose homeRoom matches this room
     const charG = behaviorGrp && behaviorGrp.querySelector(`[data-home-room="${room.id}"]`);
 
-    // Find the base image to get rendered dimensions
     const baseImg = charG && charG.querySelector('.char-base-img');
     const pw = baseImg ? parseFloat(baseImg.getAttribute('width'))  : charImgDims(room).pw;
     const ph = baseImg ? parseFloat(baseImg.getAttribute('height')) : charImgDims(room).ph;
-
-    // Half-dims offset: parts are positioned relative to the group origin (character center)
     const ox = -pw / 2;
     const oy = -ph / 2;
 
     let defs = svgEl.querySelector('defs');
     if (!defs){ defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs'); svgEl.insertBefore(defs, svgEl.firstChild); }
 
-    // Build an inverse-clip for the base image: full rect with all part polygons cut out
-    // Uses even-odd fill rule so each polygon becomes a transparent hole
+    // Remove consecutive duplicate points (caused by double-clicks in the editor)
+    function dedupePoints(pts) {
+      return pts.filter((p, i) => {
+        if (i === 0) return true;
+        const prev = pts[i - 1];
+        return Math.abs(p.x - prev.x) > 0.00005 || Math.abs(p.y - prev.y) > 0.00005;
+      });
+    }
+
+    // Separate emoji parts (no clip) from image-clip parts
+    const clipParts  = parts.filter(p => p.animType !== 'emoji');
+    const emojiParts = parts.filter(p => p.animType === 'emoji');
+
+    // Build inverse-clip for base image using only clip parts
     const baseHoleClipId = 'cp-base-hole-' + room.id;
     const baseHoleClip = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
     baseHoleClip.setAttribute('id', baseHoleClipId);
     const holePathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     holePathEl.setAttribute('fill-rule', 'evenodd');
     holePathEl.setAttribute('clip-rule', 'evenodd');
-    // Outer rect covers the full image in group-local coords
-    const rectD = `M ${ox},${oy} L ${ox+pw},${oy} L ${ox+pw},${oy+ph} L ${ox},${oy+ph} Z`;
-    // Each polygon becomes a sub-path (hole) in the even-odd path
-    const holesD = parts.map(part =>
-      'M ' + part.clipPoints.map(p => `${(p.x * pw + ox).toFixed(2)},${(p.y * ph + oy).toFixed(2)}`).join(' L ') + ' Z'
+    const rectD  = `M ${ox},${oy} L ${ox+pw},${oy} L ${ox+pw},${oy+ph} L ${ox},${oy+ph} Z`;
+    const holesD = clipParts.map(part =>
+      'M ' + dedupePoints(part.clipPoints).map(p => `${(p.x * pw + ox).toFixed(2)},${(p.y * ph + oy).toFixed(2)}`).join(' L ') + ' Z'
     ).join(' ');
     holePathEl.setAttribute('d', rectD + ' ' + holesD);
     baseHoleClip.appendChild(holePathEl);
     defs.appendChild(baseHoleClip);
-    if (baseImg) baseImg.setAttribute('clip-path', `url(#${baseHoleClipId})`);
+    if (baseImg && clipParts.length) baseImg.setAttribute('clip-path', `url(#${baseHoleClipId})`);
 
-    parts.forEach(part => {
+    // ── Build elements for each part ────────────────────────────
+    // Returns {zIndex, el} items to be sorted and layered around the base image.
+    // z < 0  → inserted before baseImg in DOM (renders behind it)
+    // z >= 0 → appended after baseImg in DOM (renders in front)
+    const renderItems = [];
+
+    clipParts.forEach(part => {
       const clipId = 'cp-clip-' + part.id;
-
       const clipPathEl = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
       clipPathEl.setAttribute('id', clipId);
       const polyEl = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-      polyEl.setAttribute('points', part.clipPoints.map(p => `${p.x * pw + ox},${p.y * ph + oy}`).join(' '));
+      polyEl.setAttribute('points', dedupePoints(part.clipPoints).map(p => `${p.x * pw + ox},${p.y * ph + oy}`).join(' '));
       clipPathEl.appendChild(polyEl);
       defs.appendChild(clipPathEl);
 
-      // Animated image layer — same position/size as base image inside the group
       const img = document.createElementNS('http://www.w3.org/2000/svg', 'image');
       img.setAttribute('href', room.photo);
       img.setAttribute('width', pw);
@@ -333,12 +548,10 @@ function renderCharacterParts(){
       const { calcMode, keySplines } = easingAttrs(part.easing || 'smooth');
 
       if (part.animType === 'rotate'){
-        // Anchor is relative to image top-left → convert to group-origin coords
         const ax = (part.anchorX ?? 0.5) * pw + ox;
         const ay = (part.anchorY ?? 0.5) * ph + oy;
         const rMin = part.rotateMin ?? -25;
         const rMax = part.rotateMax ?? 25;
-
         const anim = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
         anim.setAttribute('attributeName', 'transform');
         anim.setAttribute('type', 'rotate');
@@ -348,13 +561,10 @@ function renderCharacterParts(){
         anim.setAttribute('calcMode', calcMode);
         if (keySplines) anim.setAttribute('keySplines', keySplines);
         img.appendChild(anim);
-
       } else if (part.animType === 'path' && part.pathPoints && part.pathPoints.length > 0){
-        // Path waypoints are fractions of pw/ph; motion is relative to the image's rest position
         const allPts = [{ x: 0, y: 0 }, ...part.pathPoints.map(p => ({ x: (p.x - 0.5) * pw, y: (p.y - 0.5) * ph }))];
         const sampled = catmullRomSample([...allPts, ...allPts.slice(1, -1).reverse()], 16);
         const motionPath = 'M ' + sampled.map(p => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' L ');
-
         const anim = document.createElementNS('http://www.w3.org/2000/svg', 'animateMotion');
         anim.setAttribute('path', motionPath);
         anim.setAttribute('dur', dur);
@@ -364,18 +574,55 @@ function renderCharacterParts(){
         img.appendChild(anim);
       }
 
-      // Attach to the walking character group if found, otherwise fall back to SVG root
-      if (charG){
-        charG.appendChild(img);
-      } else {
-        // Static fallback: place at room centroid
-        const rc = centroid(room.points);
-        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        g.setAttribute('transform', `translate(${rc.x},${rc.y})`);
-        g.appendChild(img);
-        svgEl.appendChild(g);
-      }
+      renderItems.push({ zIndex: part.zIndex || 0, el: img });
     });
+
+    // Emoji (static text) parts
+    emojiParts.forEach(part => {
+      const x = (part.posX ?? 0.5) * pw + ox;
+      const y = (part.posY ?? 0.5) * ph + oy;
+      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txt.setAttribute('x', x.toFixed(2));
+      txt.setAttribute('y', y.toFixed(2));
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('dominant-baseline', 'middle');
+      txt.setAttribute('font-size', String(part.fontSize || 16));
+      txt.setAttribute('pointer-events', 'none');
+      txt.classList.add('char-part-group');
+      txt.textContent = part.emoji || '?';
+      renderItems.push({ zIndex: part.zIndex || 0, el: txt });
+    });
+
+    // ── Layer rendering ──────────────────────────────────────────
+    // Sort items by zIndex ascending.
+    renderItems.sort((a, b) => a.zIndex - b.zIndex);
+
+    // Items with zIndex < 0 go into a group inserted BEFORE the base image (renders behind).
+    // Items with zIndex >= 0 go into a group appended AFTER the base image (renders in front).
+    const behind = renderItems.filter(r => r.zIndex < 0);
+    const front  = renderItems.filter(r => r.zIndex >= 0);
+
+    function makeLayer(items) {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.classList.add('cp-z-layer', 'char-part-group');
+      g.setAttribute('pointer-events', 'none');
+      items.forEach(r => g.appendChild(r.el));
+      return g;
+    }
+
+    if (charG) {
+      if (behind.length) charG.insertBefore(makeLayer(behind), baseImg || charG.firstChild);
+      if (front.length)  charG.appendChild(makeLayer(front));
+    } else {
+      // No live charG (character not yet rendered / thief not riding) — skip static fallback
+      // for rooms with empty points (e.g. thief placeholder room).
+      if (!room.points || room.points.length < 3) return;
+      const rc = centroid(room.points);
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('transform', `translate(${rc.x},${rc.y})`);
+      renderItems.forEach(r => g.appendChild(r.el));
+      svgEl.appendChild(g);
+    }
   });
 }
 
@@ -384,10 +631,10 @@ let cpModal       = null;
 let cpEditorRoomId  = null;
 let cpEditingPartId = null;
 let cpModalPts    = [];          // polygon points px
-let cpAnchorPt    = null;        // anchor px
+let cpAnchorPt    = null;        // anchor px (also emoji position)
 let cpPathPts     = [];          // path waypoints px
-let cpEditorMode  = 'polygon';   // 'polygon' | 'anchor' | 'path'
-let cpAnimType    = 'rotate';    // 'rotate' | 'path'
+let cpEditorMode  = 'polygon';   // 'polygon' | 'anchor' | 'path' | 'emojipos'
+let cpAnimType    = 'rotate';    // 'rotate' | 'path' | 'emoji'
 let cpEasing      = 'smooth';    // 'smooth' | 'linear' | 'bounce'
 
 function cpSetEasing(e){
@@ -399,14 +646,29 @@ function cpSetEasing(e){
 
 function cpSetAnimType(type){
   cpAnimType = type;
+  const isEmoji = type === 'emoji';
   document.getElementById('cm-anim-rotate').classList.toggle('active', type === 'rotate');
   document.getElementById('cm-anim-path').classList.toggle('active', type === 'path');
+  document.getElementById('cm-anim-emoji').classList.toggle('active', isEmoji);
+
+  // Show/hide emoji-specific vs clip-specific UI
+  document.getElementById('cm-emoji-row').style.display    = isEmoji ? '' : 'none';
+  document.getElementById('cm-mode-row').style.display     = isEmoji ? 'none' : '';
+  document.getElementById('cm-ease-row').style.display     = isEmoji ? 'none' : '';
   document.getElementById('cm-rotate-params').style.display = type === 'rotate' ? '' : 'none';
-  // switch second mode button label
-  const anchorBtn = document.getElementById('cm-mode-anchor');
-  anchorBtn.textContent = type === 'rotate' ? '⊕ Set anchor' : '✦ Path points';
-  if (type === 'path' && cpEditorMode === 'anchor') cpEditorMode = 'path';
-  if (type === 'rotate' && cpEditorMode === 'path') cpEditorMode = 'anchor';
+  // Emoji canvas hint
+  const hint = document.getElementById('cm-canvas-hint');
+  if (hint) hint.textContent = isEmoji ? 'Click image to set emoji position' : 'Polygon: trace the body part · Anchor/Path: define animation';
+
+  if (isEmoji) {
+    cpEditorMode = 'emojipos';
+  } else {
+    const anchorBtn = document.getElementById('cm-mode-anchor');
+    anchorBtn.textContent = type === 'rotate' ? '⊕ Set anchor' : '✦ Path points';
+    if (type === 'path' && cpEditorMode === 'anchor') cpEditorMode = 'path';
+    if (type === 'rotate' && cpEditorMode === 'path') cpEditorMode = 'anchor';
+    if (cpEditorMode === 'emojipos') cpEditorMode = type === 'rotate' ? 'anchor' : 'path';
+  }
   cmUpdate();
 }
 
@@ -419,6 +681,7 @@ function initCharacterModal(){
 
   document.getElementById('cm-anim-rotate').addEventListener('click', () => cpSetAnimType('rotate'));
   document.getElementById('cm-anim-path').addEventListener('click',   () => cpSetAnimType('path'));
+  document.getElementById('cm-anim-emoji').addEventListener('click',  () => cpSetAnimType('emoji'));
   ['smooth','linear','bounce'].forEach(k =>
     document.getElementById('cm-ease-' + k).addEventListener('click', () => cpSetEasing(k))
   );
@@ -449,9 +712,10 @@ function initCharacterModal(){
   function handleClick(e){
     const rect = document.getElementById('cm-image').getBoundingClientRect();
     const x = e.clientX - rect.left, y = e.clientY - rect.top;
-    if      (cpEditorMode === 'polygon') cpModalPts.push({ x, y });
-    else if (cpEditorMode === 'anchor')  cpAnchorPt = { x, y };
-    else if (cpEditorMode === 'path')    cpPathPts.push({ x, y });
+    if      (cpEditorMode === 'polygon')  cpModalPts.push({ x, y });
+    else if (cpEditorMode === 'anchor')   cpAnchorPt = { x, y };
+    else if (cpEditorMode === 'path')     cpPathPts.push({ x, y });
+    else if (cpEditorMode === 'emojipos') cpAnchorPt = { x, y };
     cmUpdate();
   }
   document.getElementById('cm-canvas-wrap').addEventListener('click', e => {
@@ -481,7 +745,7 @@ function cmUpdate(){
     dots.appendChild(c);
   });
 
-  // Anchor dot (rotate mode)
+  // Anchor dot (rotate mode) / emoji position dot
   let anchorDot = document.getElementById('cm-anchor-dot');
   if (!anchorDot){
     anchorDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -493,11 +757,27 @@ function cmUpdate(){
     anchorDot.setAttribute('pointer-events', 'none');
     cmSvg.appendChild(anchorDot);
   }
-  if (cpAnchorPt && cpAnimType === 'rotate'){
+  if (cpAnchorPt && (cpAnimType === 'rotate' || cpAnimType === 'emoji')){
     anchorDot.setAttribute('cx', cpAnchorPt.x); anchorDot.setAttribute('cy', cpAnchorPt.y);
     anchorDot.style.display = '';
   } else {
     anchorDot.style.display = 'none';
+  }
+
+  // Emoji preview text
+  cmSvg.querySelectorAll('.cm-emoji-preview').forEach(el => el.remove());
+  if (cpAnimType === 'emoji' && cpAnchorPt) {
+    const em = (document.getElementById('cm-emoji-input') || {}).value || '?';
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    t.setAttribute('x', cpAnchorPt.x);
+    t.setAttribute('y', cpAnchorPt.y);
+    t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('dominant-baseline', 'middle');
+    t.setAttribute('font-size', '20');
+    t.setAttribute('pointer-events', 'none');
+    t.classList.add('cm-emoji-preview');
+    t.textContent = em;
+    cmSvg.appendChild(t);
   }
 
   // Path points + curve (path mode)
@@ -567,24 +847,33 @@ function openCharPartEditor(roomId, partId){
     if (partId){
       const part = (CHARACTER_PARTS[roomId] || []).find(p => p.id === partId);
       if (part){
-        document.getElementById('cm-name-input').value    = part.name;
-        document.getElementById('cm-rot-min').value       = part.rotateMin ?? -25;
-        document.getElementById('cm-rot-max').value       = part.rotateMax ?? 25;
-        document.getElementById('cm-speed').value         = part.speed ?? 1.5;
-        cpModalPts = part.clipPoints.map(p => ({ x: p.x * iw, y: p.y * ih }));
+        document.getElementById('cm-name-input').value = part.name;
+        document.getElementById('cm-zindex').value     = part.zIndex ?? 0;
         const aType = part.animType || 'rotate';
-        if (aType === 'rotate'){
-          cpAnchorPt = { x: (part.anchorX ?? 0.5) * iw, y: (part.anchorY ?? 0.5) * ih };
-          cpPathPts  = [];
+        if (aType === 'emoji') {
+          document.getElementById('cm-emoji-input').value = part.emoji || '';
+          document.getElementById('cm-emoji-size').value  = part.fontSize || 16;
+          cpAnchorPt = { x: (part.posX ?? 0.5) * iw, y: (part.posY ?? 0.5) * ih };
+          cpModalPts = []; cpPathPts = [];
         } else {
-          cpAnchorPt = null;
-          cpPathPts  = (part.pathPoints || []).map(p => ({ x: p.x * iw, y: p.y * ih }));
+          document.getElementById('cm-rot-min').value = part.rotateMin ?? -25;
+          document.getElementById('cm-rot-max').value = part.rotateMax ?? 25;
+          document.getElementById('cm-speed').value   = part.speed ?? 1.5;
+          cpModalPts = (part.clipPoints || []).map(p => ({ x: p.x * iw, y: p.y * ih }));
+          if (aType === 'rotate'){
+            cpAnchorPt = { x: (part.anchorX ?? 0.5) * iw, y: (part.anchorY ?? 0.5) * ih };
+            cpPathPts  = [];
+          } else {
+            cpAnchorPt = null;
+            cpPathPts  = (part.pathPoints || []).map(p => ({ x: p.x * iw, y: p.y * ih }));
+          }
         }
         cpSetAnimType(aType);
         cpSetEasing(part.easing || 'smooth');
       }
     } else {
       document.getElementById('cm-name-input').value = '';
+      document.getElementById('cm-zindex').value     = 0;
       document.getElementById('cm-rot-min').value    = -25;
       document.getElementById('cm-rot-max').value    = 25;
       document.getElementById('cm-speed').value      = 1.5;
@@ -611,23 +900,36 @@ function cmConfirm(){
   const cmImage = document.getElementById('cm-image');
   const iw = cmImage.offsetWidth, ih = cmImage.offsetHeight;
 
-  if (cpModalPts.length < 3){ alert('Draw at least 3 polygon points.'); return; }
-  if (cpAnimType === 'rotate' && !cpAnchorPt){ alert('Set an anchor point.'); return; }
-  if (cpAnimType === 'path'   && cpPathPts.length < 1){ alert('Add at least 1 path waypoint.'); return; }
+  const name   = document.getElementById('cm-name-input').value.trim() || 'part';
+  const zIndex = parseInt(document.getElementById('cm-zindex').value) || 0;
 
-  const name      = document.getElementById('cm-name-input').value.trim() || 'part';
-  const speed     = parseFloat(document.getElementById('cm-speed').value) || 1.5;
-  const clipPoints = cpModalPts.map(p => ({ x: p.x / iw, y: p.y / ih }));
+  let partData;
 
-  let partData = { name, clipPoints, animType: cpAnimType, speed, easing: cpEasing };
-
-  if (cpAnimType === 'rotate'){
-    partData.anchorX   = cpAnchorPt.x / iw;
-    partData.anchorY   = cpAnchorPt.y / ih;
-    partData.rotateMin = parseFloat(document.getElementById('cm-rot-min').value) || -25;
-    partData.rotateMax = parseFloat(document.getElementById('cm-rot-max').value) || 25;
+  if (cpAnimType === 'emoji') {
+    if (!cpAnchorPt){ alert('Click the image to set the emoji position.'); return; }
+    const emoji = document.getElementById('cm-emoji-input').value.trim() || '?';
+    const fontSize = parseInt(document.getElementById('cm-emoji-size').value) || 16;
+    partData = {
+      name, animType: 'emoji', emoji, fontSize,
+      posX: cpAnchorPt.x / iw, posY: cpAnchorPt.y / ih, zIndex,
+    };
   } else {
-    partData.pathPoints = cpPathPts.map(p => ({ x: p.x / iw, y: p.y / ih }));
+    if (cpModalPts.length < 3){ alert('Draw at least 3 polygon points.'); return; }
+    if (cpAnimType === 'rotate' && !cpAnchorPt){ alert('Set an anchor point.'); return; }
+    if (cpAnimType === 'path'   && cpPathPts.length < 1){ alert('Add at least 1 path waypoint.'); return; }
+
+    const speed      = parseFloat(document.getElementById('cm-speed').value) || 1.5;
+    const clipPoints = cpModalPts.map(p => ({ x: p.x / iw, y: p.y / ih }));
+    partData = { name, clipPoints, animType: cpAnimType, speed, easing: cpEasing, zIndex };
+
+    if (cpAnimType === 'rotate'){
+      partData.anchorX   = cpAnchorPt.x / iw;
+      partData.anchorY   = cpAnchorPt.y / ih;
+      partData.rotateMin = parseFloat(document.getElementById('cm-rot-min').value) || -25;
+      partData.rotateMax = parseFloat(document.getElementById('cm-rot-max').value) || 25;
+    } else {
+      partData.pathPoints = cpPathPts.map(p => ({ x: p.x / iw, y: p.y / ih }));
+    }
   }
 
   if (!CHARACTER_PARTS[cpEditorRoomId]) CHARACTER_PARTS[cpEditorRoomId] = [];
@@ -664,8 +966,9 @@ function buildCharPartsList(){
     parts.forEach(part => {
       const row = document.createElement('div');
       row.className = 'char-part-row';
-      const tag = part.animType === 'path' ? '→' : '⟳';
-      row.innerHTML = `<span>${tag} ${part.name}</span><div class="char-part-actions"><button class="cp-btn-sm" data-edit="${part.id}" data-room="${room.id}">✎</button><button class="cp-btn-sm danger" data-del="${part.id}" data-room="${room.id}">✕</button></div>`;
+      const tag = part.animType === 'path' ? '→' : part.animType === 'emoji' ? '🔤' : '⟳';
+      const zTag = (part.zIndex !== undefined && part.zIndex !== 0) ? ` z${part.zIndex > 0 ? '+' : ''}${part.zIndex}` : '';
+      row.innerHTML = `<span>${tag} ${part.name}${zTag}</span><div class="char-part-actions"><button class="cp-btn-sm" data-edit="${part.id}" data-room="${room.id}">✎</button><button class="cp-btn-sm danger" data-del="${part.id}" data-room="${room.id}">✕</button></div>`;
       list.appendChild(row);
     });
     list.querySelectorAll('[data-edit]').forEach(btn => {

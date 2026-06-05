@@ -18,6 +18,8 @@
       <image id="grundriss-img" x="0" y="0" width="1400" height="930" href="" preserveAspectRatio="none"/>
       <polyline id="preview-line" points=""/>
       <polygon  id="preview-poly" points=""/>
+      <g id="outside-stains-group"></g>
+      <g id="outside-chars-group"></g>
       <g id="rooms-group"></g>
       <g id="furniture-group"></g>
       <g id="door-floors-group"></g>
@@ -125,6 +127,8 @@
   </div>
 
   <hr class="cp-divider">
+  <button class="cp-btn" id="cp-thief-only" style="width:100%;text-align:left">👁 Show all outside</button>
+  <hr class="cp-divider">
   <button class="cp-btn confirm" id="cp-save">📋 Copy config</button>
   <button class="cp-btn" id="cp-load">⬆ Load config</button>
   <input type="file" id="cp-file-input" accept=".json" style="display:none">
@@ -170,12 +174,17 @@
     <div class="cm-anim-row">
       <button id="cm-anim-rotate" class="cm-anim-btn active">⟳ Rotation</button>
       <button id="cm-anim-path"   class="cm-anim-btn">→ Pfad</button>
+      <button id="cm-anim-emoji"  class="cm-anim-btn">🔤 Emoji</button>
     </div>
-    <div class="cm-mode-row">
+    <div id="cm-emoji-row" style="display:none;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap">
+      <input id="cm-emoji-input" type="text" placeholder="Emoji…" style="width:60px;font-size:18px;text-align:center">
+      <label style="display:flex;align-items:center;gap:4px;font-size:11px">Size<input id="cm-emoji-size" type="number" value="16" min="6" max="60" step="1" style="width:44px"></label>
+    </div>
+    <div id="cm-mode-row" class="cm-mode-row">
       <button id="cm-mode-poly"   class="cm-mode-btn active">✏ Polygon</button>
       <button id="cm-mode-anchor" class="cm-mode-btn">⊕ Set anchor</button>
     </div>
-    <p class="fm-hint">Polygon: trace the body part · Anchor/Path: define animation</p>
+    <p id="cm-canvas-hint" class="fm-hint">Polygon: trace the body part · Anchor/Path: define animation</p>
     <div id="cm-canvas-wrap">
       <img id="cm-image" draggable="false" alt="">
       <svg id="cm-svg" xmlns="http://www.w3.org/2000/svg">
@@ -189,6 +198,7 @@
         <label>Max °<input id="cm-rot-max" type="number" value="25" step="1"></label>
       </div>
       <label>Speed (s)<input id="cm-speed" type="number" value="1.5" step="0.1" min="0.1"></label>
+      <label title="Lower = behind base image, higher = in front">Z-Index<input id="cm-zindex" type="number" value="0" step="1" style="width:52px"></label>
     </div>
     <div class="cm-ease-row">
       <button id="cm-ease-smooth" class="cm-ease-btn active">◐ Smooth</button>
@@ -244,5 +254,6 @@
 <script src="cleaning.js"></script>
 <script src="behavior.js"></script>
 <script src="particles.js"></script>
+<script src="outside.js"></script>
 </body>
 </html>

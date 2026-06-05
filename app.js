@@ -99,16 +99,13 @@ window.addEventListener('load', () => {
 
   const doStart = () => {
     renderAll();
-    const fit = computeFit();
-    // Start zoomed out with trashcan centered, drift up to apartment
-    zoom = Math.min(vw / 1400, vh / 930) * 0.95;
-    vbX = 580 - vw / (2 * zoom);
-    vbY = 830 - vh / (2 * zoom);
+    // Start already zoomed in on the thief (garage area)
+    const THIEF_SVG_X = 736, THIEF_SVG_Y = 685;
+    zoom = THIEF_STALK_ZOOM;
+    vbX = THIEF_SVG_X - vw / (2 * zoom);
+    vbY = THIEF_SVG_Y - vh / (2 * zoom);
     applyTransform();
-    // Fade in, then animate
-    svg.style.transition = 'opacity 0.25s ease';
-    svg.style.opacity = '1';
-    animateToViewBox(fit.x, fit.y, fit.z, 1800);
+    // SVG stays hidden — outside.js reveals it once the ninja is in the DOM
   };
 
   // Load config file if present, then start
@@ -117,6 +114,40 @@ window.addEventListener('load', () => {
     .then(cfg => { applyConfig(cfg); doStart(); })
     .catch(() => doStart());
 });
+
+// ── STALK MODE (follow bike thief) ────────────────────────────
+const THIEF_STALK_ZOOM = 7;
+let _thiefStalkActive = false;
+let _thiefStalkRaf    = null;
+
+window.startThiefStalk = function() {
+  _thiefStalkActive = true;
+  // Already zoomed in — start follow loop immediately, no zoom animation
+  function follow() {
+    if (!_thiefStalkActive) return;
+    const p2 = window._getThiefPos && window._getThiefPos();
+    if (!p2) { _thiefStalkRaf = requestAnimationFrame(follow); return; }
+    const vw2 = window.innerWidth, vh2 = window.innerHeight;
+    vbX += (p2.x - vw2 / (2 * THIEF_STALK_ZOOM) - vbX) * 0.06;
+    vbY += (p2.y - vh2 / (2 * THIEF_STALK_ZOOM) - vbY) * 0.06;
+    applyTransform();
+    _thiefStalkRaf = requestAnimationFrame(follow);
+  }
+  if (_thiefStalkActive) _thiefStalkRaf = requestAnimationFrame(follow);
+};
+
+window.stopThiefStalk = function() {
+  _thiefStalkActive = false;
+  if (_thiefStalkRaf) { cancelAnimationFrame(_thiefStalkRaf); _thiefStalkRaf = null; }
+  // Animate back to fit-apartment view
+  const allPts = ROOMS.filter(r => r.points && r.points.length >= 3).flatMap(r => r.points);
+  if (!allPts.length) return;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const minX = Math.min(...allPts.map(p => p.x)), maxX = Math.max(...allPts.map(p => p.x));
+  const minY = Math.min(...allPts.map(p => p.y)), maxY = Math.max(...allPts.map(p => p.y));
+  const z = Math.min((vw - 160) / (maxX - minX), (vh - 160) / (maxY - minY));
+  animateToViewBox((minX + maxX) / 2 - vw / (2 * z), (minY + maxY) / 2 - vh / (2 * z), z, 2200);
+};
 
 // ── COORDS ────────────────────────────────────────────────────
 function clientToSVG(cx, cy){
@@ -129,6 +160,7 @@ function renderAll(){ renderRooms(); renderDoors(); renderWindows(); renderFurni
 // ── MAP DRAG ──────────────────────────────────────────────────
 wrap.addEventListener('mousedown', e => {
   if (configMode) return;
+  if (window.stopThiefStalk) window.stopThiefStalk();
   dragging = true; dragMoved = false;
   startX = e.clientX; startY = e.clientY;
   startVbX = vbX; startVbY = vbY;
