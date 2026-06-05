@@ -380,14 +380,20 @@
       if (!def.noWalkEl) {
         if (def.image) {
           const w = def.imgW, h = def.imgH;
-          el = document.createElementNS("http://www.w3.org/2000/svg", "image");
-          el.setAttribute("href", def.image);
-          el.setAttribute("width", w);
-          el.setAttribute("height", h);
-          el.setAttribute("x", def.homePos.x - w / 2);
-          el.setAttribute("y", def.homePos.y - h / 2);
+          el = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          el.setAttribute("transform", `translate(${def.homePos.x},${def.homePos.y})`);
           el.setAttribute("pointer-events", "none");
-          el.style.filter = "drop-shadow(0 1px 3px rgba(0,0,0,0.35))";
+          el.dataset.charId  = def.id;
+          el.dataset.homeRoom = def.homeRoom || '';
+          const imgEl = document.createElementNS("http://www.w3.org/2000/svg", "image");
+          imgEl.setAttribute("href", def.image);
+          imgEl.setAttribute("width", w);
+          imgEl.setAttribute("height", h);
+          imgEl.setAttribute("x", -w / 2);
+          imgEl.setAttribute("y", -h / 2);
+          imgEl.classList.add("char-base-img");
+          imgEl.style.filter = "drop-shadow(0 1px 3px rgba(0,0,0,0.35))";
+          el.appendChild(imgEl);
         } else {
           el = document.createElementNS("http://www.w3.org/2000/svg", "text");
           el.setAttribute("text-anchor", "middle");
@@ -419,9 +425,7 @@
 
   function setElPos(c, bob) {
     if (c.def.image) {
-      const w = c.def.imgW, h = c.def.imgH;
-      c.el.setAttribute("x", (c.pos.x - w / 2).toFixed(1));
-      c.el.setAttribute("y", (c.pos.y - h / 2 + bob).toFixed(1));
+      c.el.setAttribute("transform", `translate(${c.pos.x.toFixed(1)},${(c.pos.y + bob).toFixed(1)})`);
     } else {
       c.el.setAttribute("x", c.pos.x.toFixed(1));
       c.el.setAttribute("y", (c.pos.y + 5 + bob).toFixed(1));
@@ -518,6 +522,7 @@
         if (door.open) setDoorState(i, false);
       });
       initCharacters();
+      if (typeof renderCharacterParts === 'function') renderCharacterParts();
       lastT = performance.now();
       requestAnimationFrame(tick);
     }, 3200);

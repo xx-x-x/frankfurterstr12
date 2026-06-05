@@ -91,7 +91,131 @@ function _floatSymbols(symbols, fx, fy, fw){
 }
 
 function renderCharacterParts(){
+  // Remove stale part overlays and their clip defs
   document.querySelectorAll('.char-part-group').forEach(el => el.remove());
+  const svgEl = document.getElementById('room-svg');
+  if (!svgEl) return;
+  document.querySelectorAll('[id^="cp-clip-"], [id^="cp-base-hole-"]').forEach(el => el.remove());
+  // Also reset any base image clips left from a previous render
+  document.querySelectorAll('.char-base-img').forEach(el => el.removeAttribute('clip-path'));
+
+  // easing → SVG calcMode / keySplines
+  function easingAttrs(easing){
+    if (easing === 'linear') return { calcMode: 'linear', keySplines: null };
+    if (easing === 'bounce') return { calcMode: 'spline', keySplines: '0.36 0 0.66 -0.56; 0.36 0 0.66 -0.56' };
+    return { calcMode: 'spline', keySplines: '0.45 0 0.55 1; 0.45 0 0.55 1' };
+  }
+
+  // Find behavior character groups (created by behavior.js as <g data-home-room="...">)
+  const behaviorGrp = document.getElementById('behavior-group');
+
+  ROOMS.forEach(room => {
+    if (!room.photo) return;
+    const parts = CHARACTER_PARTS[room.id];
+    if (!parts || !parts.length) return;
+
+    // Find the walking character's <g> whose homeRoom matches this room
+    const charG = behaviorGrp && behaviorGrp.querySelector(`[data-home-room="${room.id}"]`);
+
+    // Find the base image to get rendered dimensions
+    const baseImg = charG && charG.querySelector('.char-base-img');
+    const pw = baseImg ? parseFloat(baseImg.getAttribute('width'))  : charImgDims(room).pw;
+    const ph = baseImg ? parseFloat(baseImg.getAttribute('height')) : charImgDims(room).ph;
+
+    // Half-dims offset: parts are positioned relative to the group origin (character center)
+    const ox = -pw / 2;
+    const oy = -ph / 2;
+
+    let defs = svgEl.querySelector('defs');
+    if (!defs){ defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs'); svgEl.insertBefore(defs, svgEl.firstChild); }
+
+    // Build an inverse-clip for the base image: full rect with all part polygons cut out
+    // Uses even-odd fill rule so each polygon becomes a transparent hole
+    const baseHoleClipId = 'cp-base-hole-' + room.id;
+    const baseHoleClip = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
+    baseHoleClip.setAttribute('id', baseHoleClipId);
+    const holePathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    holePathEl.setAttribute('fill-rule', 'evenodd');
+    // Outer rect covers the full image in group-local coords
+    const rectD = `M ${ox},${oy} L ${ox+pw},${oy} L ${ox+pw},${oy+ph} L ${ox},${oy+ph} Z`;
+    // Each polygon becomes a sub-path (hole) in the even-odd path
+    const holesD = parts.map(part =>
+      'M ' + part.clipPoints.map(p => `${(p.x * pw + ox).toFixed(2)},${(p.y * ph + oy).toFixed(2)}`).join(' L ') + ' Z'
+    ).join(' ');
+    holePathEl.setAttribute('d', rectD + ' ' + holesD);
+    baseHoleClip.appendChild(holePathEl);
+    defs.appendChild(baseHoleClip);
+    if (baseImg) baseImg.setAttribute('clip-path', `url(#${baseHoleClipId})`);
+
+    parts.forEach(part => {
+      const clipId = 'cp-clip-' + part.id;
+
+      const clipPathEl = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
+      clipPathEl.setAttribute('id', clipId);
+      const polyEl = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      polyEl.setAttribute('points', part.clipPoints.map(p => `${p.x * pw + ox},${p.y * ph + oy}`).join(' '));
+      clipPathEl.appendChild(polyEl);
+      defs.appendChild(clipPathEl);
+
+      // Animated image layer — same position/size as base image inside the group
+      const img = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+      img.setAttribute('href', room.photo);
+      img.setAttribute('width', pw);
+      img.setAttribute('height', ph);
+      img.setAttribute('x', ox);
+      img.setAttribute('y', oy);
+      img.setAttribute('clip-path', `url(#${clipId})`);
+      img.setAttribute('pointer-events', 'none');
+      img.classList.add('char-part-group');
+
+      const dur = (part.speed || 1.5) + 's';
+      const { calcMode, keySplines } = easingAttrs(part.easing || 'smooth');
+
+      if (part.animType === 'rotate'){
+        // Anchor is relative to image top-left → convert to group-origin coords
+        const ax = (part.anchorX ?? 0.5) * pw + ox;
+        const ay = (part.anchorY ?? 0.5) * ph + oy;
+        const rMin = part.rotateMin ?? -25;
+        const rMax = part.rotateMax ?? 25;
+
+        const anim = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+        anim.setAttribute('attributeName', 'transform');
+        anim.setAttribute('type', 'rotate');
+        anim.setAttribute('values', `${rMin} ${ax} ${ay}; ${rMax} ${ax} ${ay}; ${rMin} ${ax} ${ay}`);
+        anim.setAttribute('dur', dur);
+        anim.setAttribute('repeatCount', 'indefinite');
+        anim.setAttribute('calcMode', calcMode);
+        if (keySplines) anim.setAttribute('keySplines', keySplines);
+        img.appendChild(anim);
+
+      } else if (part.animType === 'path' && part.pathPoints && part.pathPoints.length > 0){
+        // Path waypoints are fractions of pw/ph; motion is relative to the image's rest position
+        const allPts = [{ x: 0, y: 0 }, ...part.pathPoints.map(p => ({ x: (p.x - 0.5) * pw, y: (p.y - 0.5) * ph }))];
+        const sampled = catmullRomSample([...allPts, ...allPts.slice(1, -1).reverse()], 16);
+        const motionPath = 'M ' + sampled.map(p => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' L ');
+
+        const anim = document.createElementNS('http://www.w3.org/2000/svg', 'animateMotion');
+        anim.setAttribute('path', motionPath);
+        anim.setAttribute('dur', dur);
+        anim.setAttribute('repeatCount', 'indefinite');
+        anim.setAttribute('calcMode', calcMode);
+        if (keySplines) anim.setAttribute('keySplines', keySplines);
+        img.appendChild(anim);
+      }
+
+      // Attach to the walking character group if found, otherwise fall back to SVG root
+      if (charG){
+        charG.appendChild(img);
+      } else {
+        // Static fallback: place at room centroid
+        const rc = centroid(room.points);
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', `translate(${rc.x},${rc.y})`);
+        g.appendChild(img);
+        svgEl.appendChild(g);
+      }
+    });
+  });
 }
 
 // ── PART EDITOR MODAL ──────────────────────────────────────────
