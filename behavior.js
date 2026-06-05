@@ -148,7 +148,10 @@
   function initActivitySlots(activities) {
     for (const act of activities) {
       if (act.slots) {
-        activitySlots[act.id] = act.slots.map(pos => ({ pos, occupant: null }));
+        activitySlots[act.id] = act.slots.map((pos) => ({
+          pos,
+          occupant: null,
+        }));
       }
     }
   }
@@ -156,15 +159,18 @@
   function claimSlot(actId, char) {
     const slots = activitySlots[actId];
     if (!slots) return null;
-    const free = slots.find(s => !s.occupant);
-    if (free) { free.occupant = char; return free; }
+    const free = slots.find((s) => !s.occupant);
+    if (free) {
+      free.occupant = char;
+      return free;
+    }
     return null;
   }
 
   function releaseSlot(actId, char) {
     const slots = activitySlots[actId];
     if (!slots) return;
-    const s = slots.find(s => s.occupant === char);
+    const s = slots.find((s) => s.occupant === char);
     if (s) s.occupant = null;
   }
 
@@ -197,7 +203,10 @@
       destRoom: "zimmer5",
       // Couch: x:640, y:505, w:57, h:31, rotation:90 → 31 wide × 57 tall
       // y spans 476.5–533.5; two half-centers at y:491 and y:519
-      slots: [{ x: 640, y: 491 }, { x: 640, y: 519 }],
+      slots: [
+        { x: 640, y: 491 },
+        { x: 640, y: 519 },
+      ],
       queuePos: { x: 618, y: 505 },
       emoji: "📺",
       minMs: 6000,
@@ -309,8 +318,6 @@
     ],
   };
 
-
-
   // ── CHARACTER DEFINITIONS ─────────────────────────────────────
   const CHAR_DEFS = [
     {
@@ -355,7 +362,7 @@
 
     const M = doorMidpoint(doorIdx);
     const approachPos = doorApproachPos(doorIdx, fromRoomId, APPROACH_DIST);
-    const landingPos  = doorApproachPos(doorIdx, toRoomId,   APPROACH_DIST);
+    const landingPos = doorApproachPos(doorIdx, toRoomId, APPROACH_DIST);
 
     // 1. Approach: wait if another character is already using this door
     function makeApproachWp() {
@@ -438,7 +445,7 @@
                   onArrive(c2, now2) {
                     spawnParticle(c2.pos.x, c2.pos.y - 7, activity.emoji);
                     c2._actWaitStart = now2;
-                    c2._actWaitEnd   = now2 + dur;
+                    c2._actWaitEnd = now2 + dur;
                     c2.state = "waiting";
                     c2.waitUntil = now2 + dur;
                     let t = 2300;
@@ -461,11 +468,17 @@
                       const nextAct = c2.activityQueue.shift();
                       c2.currentActivity = nextAct;
                       c2._actWaitStart = null;
-                      c2._actWaitEnd   = null;
+                      c2._actWaitEnd = null;
                       c2._stuckMs = 0;
-                      const newWps = buildWaypoints(c2.def, nextAct, c2.currentRoom || activity.destRoom);
+                      const newWps = buildWaypoints(
+                        c2.def,
+                        nextAct,
+                        c2.currentRoom || activity.destRoom,
+                      );
                       // Replace everything after current waypoint with the new activity path
-                      c2.waypoints = c2.waypoints.slice(0, c2.wpIdx + 1).concat(newWps);
+                      c2.waypoints = c2.waypoints
+                        .slice(0, c2.wpIdx + 1)
+                        .concat(newWps);
                     }
                   },
                 },
@@ -475,8 +488,12 @@
               // All slots occupied — wait briefly at queue pos then retry
               const retryWps = [
                 {
-                  x: qp.x, y: qp.y,
-                  onArrive(c2, now2) { c2.state = "waiting"; c2.waitUntil = now2 + 1600; },
+                  x: qp.x,
+                  y: qp.y,
+                  onArrive(c2, now2) {
+                    c2.state = "waiting";
+                    c2.waitUntil = now2 + 1600;
+                  },
                 },
                 makeQueueWp(),
               ];
@@ -490,10 +507,12 @@
       wp.push(makeQueueWp());
     } else {
       // Legacy: no slot management
-      const px = activity.destPos.x, py = activity.destPos.y;
+      const px = activity.destPos.x,
+        py = activity.destPos.y;
       wp.push({ x: px, y: py });
       wp.push({
-        x: px, y: py,
+        x: px,
+        y: py,
         onArrive(c, now) {
           spawnParticle(c.pos.x, c.pos.y - 7, activity.emoji);
           c.state = "waiting";
@@ -541,18 +560,23 @@
       onArrive(c, now) {
         const DESK_EMOJIS = ["💻", "📖", "✏️", "📝", "💻", "📖"];
         const customEmoji = activity.emoji;
-        const firstEmoji = activity.isSleep ? "💤" : (customEmoji || DESK_EMOJIS[0]);
+        const firstEmoji = activity.isSleep
+          ? "💤"
+          : customEmoji || DESK_EMOJIS[0];
         spawnParticle(ex, ey - 7, firstEmoji);
         c._actWaitStart = now;
-        c._actWaitEnd   = now + dur;
+        c._actWaitEnd = now + dur;
         c.state = "waiting";
         c.waitUntil = now + dur;
-        let t = 2200, mi = 1;
+        let t = 2200,
+          mi = 1;
         while (t < dur - 500) {
           const delay = t;
-          const em = activity.isSleep ? "💤"
-            : customEmoji ? customEmoji
-            : DESK_EMOJIS[mi++ % DESK_EMOJIS.length];
+          const em = activity.isSleep
+            ? "💤"
+            : customEmoji
+              ? customEmoji
+              : DESK_EMOJIS[mi++ % DESK_EMOJIS.length];
           const jx = (Math.random() - 0.5) * 10;
           setTimeout(() => {
             if (c.state === "waiting") spawnParticle(ex + jx, ey - 7, em);
@@ -588,14 +612,16 @@
   }
 
   // Public helper: all activities available for a given homeRoom
-  window.getCharActivities = function(homeRoom) {
+  window.getCharActivities = function (homeRoom) {
     const home = HOME_ACTIVITIES[homeRoom] || [];
     return [...home, ...CROSS_ROOM_ACTIVITIES];
   };
 
   // Public: cancel the current activity and either start the next queued one or walk home.
-  window.cancelCharActivity = function(roomId) {
-    const c = (window.behaviorCharacters || []).find(ch => ch.def.homeRoom === roomId);
+  window.cancelCharActivity = function (roomId) {
+    const c = (window.behaviorCharacters || []).find(
+      (ch) => ch.def.homeRoom === roomId,
+    );
     if (!c || !c.currentActivity) return;
 
     // Release any held slot
@@ -603,14 +629,18 @@
 
     c.currentActivity = null;
     c._actWaitStart = null;
-    c._actWaitEnd   = null;
+    c._actWaitEnd = null;
     c._stuckMs = 0;
 
     if (c.activityQueue.length > 0) {
       // Go straight to next activity from current room
       const nextAct = c.activityQueue.shift();
       c.currentActivity = nextAct;
-      c.waypoints = buildWaypoints(c.def, nextAct, c.currentRoom || c.def.homeRoom);
+      c.waypoints = buildWaypoints(
+        c.def,
+        nextAct,
+        c.currentRoom || c.def.homeRoom,
+      );
       c.wpIdx = 0;
       c.state = "moving";
     } else {
@@ -621,17 +651,23 @@
       c.nextActivity = performance.now() + 6000 + Math.random() * 10000;
     }
     // Release door lock and close open doors
-    Object.keys(doorOccupant).forEach(idx => { if (doorOccupant[idx] === c) doorOccupant[idx] = null; });
-    DOORS.forEach((door, idx) => { if (door.open) setDoorState(idx, false); });
+    Object.keys(doorOccupant).forEach((idx) => {
+      if (doorOccupant[idx] === c) doorOccupant[idx] = null;
+    });
+    DOORS.forEach((door, idx) => {
+      if (door.open) setDoorState(idx, false);
+    });
   };
 
   // Public: instantly teleport a character to their bed with a sparkle animation.
-  window.teleportCharHome = function(roomId) {
-    const c = (window.behaviorCharacters || []).find(ch => ch.def.homeRoom === roomId);
+  window.teleportCharHome = function (roomId) {
+    const c = (window.behaviorCharacters || []).find(
+      (ch) => ch.def.homeRoom === roomId,
+    );
     if (!c || !c.el) return;
 
     // Find sleep position for this room
-    const sleepAct = (HOME_ACTIVITIES[roomId] || []).find(a => a.isSleep);
+    const sleepAct = (HOME_ACTIVITIES[roomId] || []).find((a) => a.isSleep);
     const bedPos = sleepAct ? sleepAct.destPos : c.def.homePos;
 
     // Release any held activity slot
@@ -650,8 +686,12 @@
       : performance.now() + 12000 + Math.random() * 8000;
 
     // Release any door lock and close open doors
-    Object.keys(doorOccupant).forEach(idx => { if (doorOccupant[idx] === c) doorOccupant[idx] = null; });
-    DOORS.forEach((door, idx) => { if (door.open) setDoorState(idx, false); });
+    Object.keys(doorOccupant).forEach((idx) => {
+      if (doorOccupant[idx] === c) doorOccupant[idx] = null;
+    });
+    DOORS.forEach((door, idx) => {
+      if (door.open) setDoorState(idx, false);
+    });
 
     // ── Animation: spin-shrink out → jump → spin-grow in ─────────
     const el = c.el;
@@ -663,13 +703,17 @@
     el.classList.add("teleport-out");
 
     // Sparkle burst at departure point
-    const SPARKS = ["✨","⭐","💫","🌟","✨","💫"];
+    const SPARKS = ["✨", "⭐", "💫", "🌟", "✨", "💫"];
     for (let k = 0; k < 6; k++) {
-      setTimeout(() => spawnParticle(
-        c.pos.x + (Math.random() - 0.5) * 18,
-        c.pos.y + (Math.random() - 0.5) * 12,
-        SPARKS[k % SPARKS.length]
-      ), k * 55);
+      setTimeout(
+        () =>
+          spawnParticle(
+            c.pos.x + (Math.random() - 0.5) * 18,
+            c.pos.y + (Math.random() - 0.5) * 12,
+            SPARKS[k % SPARKS.length],
+          ),
+        k * 55,
+      );
     }
 
     setTimeout(() => {
@@ -683,11 +727,15 @@
       // Phase 3: spin in at bed
       el.classList.add("teleport-in");
       for (let k = 0; k < 5; k++) {
-        setTimeout(() => spawnParticle(
-          bedPos.x + (Math.random() - 0.5) * 16,
-          bedPos.y - 4 + (Math.random() - 0.5) * 10,
-          SPARKS[k % SPARKS.length]
-        ), k * 60);
+        setTimeout(
+          () =>
+            spawnParticle(
+              bedPos.x + (Math.random() - 0.5) * 16,
+              bedPos.y - 4 + (Math.random() - 0.5) * 10,
+              SPARKS[k % SPARKS.length],
+            ),
+          k * 60,
+        );
       }
       spawnParticle(bedPos.x, bedPos.y - 10, "💤");
 
@@ -707,13 +755,20 @@
       let el = null;
       if (!def.noWalkEl) {
         if (def.image) {
-          const w = def.imgW, h = def.imgH;
+          const w = def.imgW,
+            h = def.imgH;
           el = document.createElementNS("http://www.w3.org/2000/svg", "g");
-          el.setAttribute("transform", `translate(${def.homePos.x},${def.homePos.y})`);
+          el.setAttribute(
+            "transform",
+            `translate(${def.homePos.x},${def.homePos.y})`,
+          );
           el.setAttribute("pointer-events", "none");
-          el.dataset.charId  = def.id;
-          el.dataset.homeRoom = def.homeRoom || '';
-          const imgEl = document.createElementNS("http://www.w3.org/2000/svg", "image");
+          el.dataset.charId = def.id;
+          el.dataset.homeRoom = def.homeRoom || "";
+          const imgEl = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "image",
+          );
           imgEl.setAttribute("href", def.image);
           imgEl.setAttribute("width", w);
           imgEl.setAttribute("height", h);
@@ -755,7 +810,10 @@
 
   function setElPos(c, bob) {
     if (c.def.image) {
-      c.el.setAttribute("transform", `translate(${c.pos.x.toFixed(1)},${(c.pos.y + bob).toFixed(1)})`);
+      c.el.setAttribute(
+        "transform",
+        `translate(${c.pos.x.toFixed(1)},${(c.pos.y + bob).toFixed(1)})`,
+      );
     } else {
       c.el.setAttribute("x", c.pos.x.toFixed(1));
       c.el.setAttribute("y", (c.pos.y + 5 + bob).toFixed(1));
@@ -782,13 +840,16 @@
         const IDLE_EMOJIS = ["🧘", "🧘‍♀️", "🌿", "✨", "🌸", "🧘‍♂️"];
         if (!c.nextIdleParticle || now >= c.nextIdleParticle) {
           if (c.el && parseFloat(c.el.style.opacity || 1) > 0.5) {
-            const em = IDLE_EMOJIS[Math.floor(Math.random() * IDLE_EMOJIS.length)];
+            const em =
+              IDLE_EMOJIS[Math.floor(Math.random() * IDLE_EMOJIS.length)];
             spawnParticle(c.pos.x, c.pos.y - 7, em);
           }
           c.nextIdleParticle = now + 2200 + Math.random() * 800;
         }
         if (now < c.nextActivity) continue;
-        const act = c.activityQueue.length ? c.activityQueue.shift() : pickActivity(c.def);
+        const act = c.activityQueue.length
+          ? c.activityQueue.shift()
+          : pickActivity(c.def);
         c.currentActivity = act;
         c.waypoints =
           act.isSleep || act.isDesk
@@ -799,7 +860,7 @@
         c._stuckMs = 0;
         c._lastTargetDist = Infinity;
         c._actWaitStart = null;
-        c._actWaitEnd   = null;
+        c._actWaitEnd = null;
         if (c.el) {
           c.el.style.transition = "opacity 0.4s";
           c.el.style.opacity = "1";
@@ -868,7 +929,8 @@
 
           // Apply retreat or normal/boosted movement
           let speed = WALK_SPEED;
-          let mdx = dx / d, mdy = dy / d;
+          let mdx = dx / d,
+            mdy = dy / d;
           if (c._retreatUntil && now < c._retreatUntil) {
             mdx = c._retreatDx;
             mdy = c._retreatDy;
@@ -894,7 +956,8 @@
     // ── Separation pass: push overlapping characters apart ────────
     for (let i = 0; i < characters.length; i++) {
       for (let j = i + 1; j < characters.length; j++) {
-        const a = characters[i], b = characters[j];
+        const a = characters[i],
+          b = characters[j];
         const dx = b.pos.x - a.pos.x;
         const dy = b.pos.y - a.pos.y;
         const dist = Math.sqrt(dx * dx + dy * dy) || 0.001;
@@ -903,14 +966,19 @@
         if (dist < CHAR_MIN_SEP) {
           // Count how many frames this pair has been close
           const frames = (a._cf[j] = (a._cf[j] || 0) + 1);
-          const push = Math.min((CHAR_MIN_SEP - dist) * 0.45, CHAR_MIN_SEP * 0.3);
-          const nx = dx / dist, ny = dy / dist;
+          const push = Math.min(
+            (CHAR_MIN_SEP - dist) * 0.45,
+            CHAR_MIN_SEP * 0.3,
+          );
+          const nx = dx / dist,
+            ny = dy / dist;
           // Lateral swerve helps on first approach but causes circling when sustained.
           // Fade it out over ~40 frames, then switch to pure strong radial escape.
           const lateralFade = Math.max(0, 1 - frames / 40);
           const lateral = 0.35 * lateralFade;
-          const radial  = frames > 40 ? 0.9 : 0.5;
-          const lx = -ny, ly = nx;
+          const radial = frames > 40 ? 0.9 : 0.5;
+          const lx = -ny,
+            ly = nx;
           a.pos.x -= (nx * radial - lx * lateral) * push;
           a.pos.y -= (ny * radial - ly * lateral) * push;
           b.pos.x += (nx * radial - lx * lateral) * push;
@@ -931,19 +999,28 @@
     for (const c of characters) {
       if (!c.el) continue;
       let pushed = false;
-      DOORS.forEach(door => {
+      DOORS.forEach((door) => {
         const { hinge: H, swing: S } = door;
         const openAng = Math.atan2(S.y - H.y, S.x - H.x);
         const r = Math.sqrt((S.x - H.x) ** 2 + (S.y - H.y) ** 2);
         // Current panel tip angle: open = openAng, closed = openAng ± 90°
-        const closedAng = door.flip ? openAng + Math.PI / 2 : openAng - Math.PI / 2;
+        const closedAng = door.flip
+          ? openAng + Math.PI / 2
+          : openAng - Math.PI / 2;
         const tipAng = door.open ? openAng : closedAng;
         const tipX = H.x + r * Math.cos(tipAng);
         const tipY = H.y + r * Math.sin(tipAng);
         // Closest point on panel segment (hinge → tip) to character
-        const segDx = tipX - H.x, segDy = tipY - H.y;
+        const segDx = tipX - H.x,
+          segDy = tipY - H.y;
         const segLen2 = segDx * segDx + segDy * segDy || 0.001;
-        const t = Math.max(0, Math.min(1, ((c.pos.x - H.x) * segDx + (c.pos.y - H.y) * segDy) / segLen2));
+        const t = Math.max(
+          0,
+          Math.min(
+            1,
+            ((c.pos.x - H.x) * segDx + (c.pos.y - H.y) * segDy) / segLen2,
+          ),
+        );
         const closestX = H.x + t * segDx;
         const closestY = H.y + t * segDy;
         const cdx = c.pos.x - closestX;
@@ -971,7 +1048,7 @@
       });
       initActivitySlots(CROSS_ROOM_ACTIVITIES);
       initCharacters();
-      if (typeof renderCharacterParts === 'function') renderCharacterParts();
+      if (typeof renderCharacterParts === "function") renderCharacterParts();
       lastT = performance.now();
       requestAnimationFrame(tick);
     }, 3200);
