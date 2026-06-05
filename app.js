@@ -131,11 +131,19 @@ window.addEventListener('touchend', () => { dragging = false; });
 
 wrap.addEventListener('wheel', e => {
   e.preventDefault();
-  scale = Math.min(2.4, Math.max(0.3, scale + (e.deltaY > 0 ? -0.08 : 0.08)));
-  applyTransform(true);
+  const oldScale = scale;
+  const factor = e.deltaY > 0 ? 0.9 : 1.1;
+  scale = Math.min(8, Math.max(0.3, scale * factor));
+  // zoom toward cursor
+  const rect = wrap.getBoundingClientRect();
+  const cx = e.clientX - rect.left - rect.width / 2;
+  const cy = e.clientY - rect.top - rect.height / 2;
+  posX = cx - (cx - posX) * (scale / oldScale);
+  posY = cy - (cy - posY) * (scale / oldScale);
+  applyTransform(false);
 }, { passive: false });
-document.getElementById('btn-zoom-in').onclick  = () => { scale = Math.min(2.4, scale + 0.15); applyTransform(true); };
-document.getElementById('btn-zoom-out').onclick = () => { scale = Math.max(0.3, scale - 0.15); applyTransform(true); };
+document.getElementById('btn-zoom-in').onclick  = () => { scale = Math.min(8, scale * 1.2); applyTransform(true); };
+document.getElementById('btn-zoom-out').onclick = () => { scale = Math.max(0.3, scale / 1.2); applyTransform(true); };
 
 // ── ROOM CARD ─────────────────────────────────────────────────
 function openRoom(room){
