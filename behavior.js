@@ -253,6 +253,14 @@
         maxMs: 12000,
         weight: 1,
       },
+      {
+        id: "joint",
+        destPos: { x: 332, y: 362 },
+        minMs: 10000,
+        maxMs: 18000,
+        weight: 1,
+        isJoint: true,
+      },
     ],
     zimmer2: [
       {
@@ -271,6 +279,14 @@
         weight: 2,
         isDesk: true,
       },
+      {
+        id: "joint",
+        destPos: { x: 440, y: 347 },
+        minMs: 10000,
+        maxMs: 18000,
+        weight: 1,
+        isJoint: true,
+      },
     ],
     zimmer3: [
       {
@@ -288,6 +304,14 @@
         maxMs: 12000,
         weight: 2,
         isDesk: true,
+      },
+      {
+        id: "joint",
+        destPos: { x: 530, y: 347 },
+        minMs: 10000,
+        maxMs: 18000,
+        weight: 1,
+        isJoint: true,
       },
     ],
     zimmer4: [
@@ -314,6 +338,14 @@
         maxMs: 12000,
         weight: 2,
         isDesk: true,
+      },
+      {
+        id: "joint",
+        destPos: { x: 630, y: 390 },
+        minMs: 10000,
+        maxMs: 18000,
+        weight: 1,
+        isJoint: true,
       },
     ],
   };
@@ -376,11 +408,14 @@
             c.waitUntil = now + 600 + Math.random() * 400;
             c.waypoints.splice(c.wpIdx + 1, 0, makeApproachWp());
           } else {
-            // Claim door, open it, wait for swing
+            // Claim door, open it; skip swing delay when near smoke
             doorOccupant[doorIdx] = c;
             setDoorState(doorIdx, true);
-            c.state = "waiting";
-            c.waitUntil = now + DOOR_OPEN_DELAY;
+            const smokyDoor = typeof nearSmoke === 'function' && nearSmoke(c.pos.x, c.pos.y, 40);
+            if (!smokyDoor) {
+              c.state = "waiting";
+              c.waitUntil = now + DOOR_OPEN_DELAY;
+            }
           }
         },
       };
@@ -546,18 +581,34 @@
   }
 
   // ── HOME WAYPOINT BUILDER ─────────────────────────────────────
-  function buildHomeWaypoints(charDef, activity) {
+  function buildHomeWaypoints(charDef, activity, char) {
     const wp = [];
     const dur =
       activity.minMs + Math.random() * (activity.maxMs - activity.minMs);
-    const ex = activity.destPos.x;
-    const ey = activity.destPos.y;
+    // Joint: smoke wherever the character currently stands, no walking
+    const ex = (activity.isJoint && char) ? char.pos.x : activity.destPos.x;
+    const ey = (activity.isJoint && char) ? char.pos.y : activity.destPos.y;
 
     wp.push({ x: ex, y: ey });
     wp.push({
       x: ex,
       y: ey,
       onArrive(c, now) {
+        if (activity.isJoint) {
+          const jx = c.pos.x, jy = c.pos.y;
+          spawnParticle(jx, jy - 7, "🌿");
+          setTimeout(() => { if (c.state === "waiting") spawnParticle(jx, jy - 7, "🔥"); }, 800);
+          setTimeout(() => {
+            if (c.state === "waiting") {
+              spawnParticle(jx, jy - 7, "😮‍💨");
+              spawnSmokeActivity(jx, jy, dur - 2000);
+            }
+          }, 1600);
+          c.state = "waiting";
+          c.waitUntil = now + dur;
+          return;
+        }
+
         const DESK_EMOJIS = ["💻", "📖", "✏️", "📝", "💻", "📖"];
         const customEmoji = activity.emoji;
         const firstEmoji = activity.isSleep
@@ -586,8 +637,21 @@
       },
     });
 
-    // Wake-up (fires instantly after wait — nothing to do now that we don't fade out)
-    wp.push({ x: ex, y: ey });
+    // Wake-up — after joint: activity log goes up in smoke
+    wp.push({
+      x: ex,
+      y: ey,
+      onArrive(c, now) {
+        if (!activity.isJoint) return;
+        // wipe everything that was planned
+        c.activityQueue = [];
+        // long stoned chill before doing anything again
+        c.nextActivity = now + 25000 + Math.random() * 20000;
+        // visual: a few clouds drift off them
+        spawnParticle(c.pos.x, c.pos.y - 7, '😶‍🌫️');
+        spawnSmokeActivity(c.pos.x, c.pos.y, 4000);
+      },
+    });
 
     // Walk back home (sleep stays visible at bed; other home activities fade out)
     wp.push({
@@ -852,8 +916,8 @@
           : pickActivity(c.def);
         c.currentActivity = act;
         c.waypoints =
-          act.isSleep || act.isDesk
-            ? buildHomeWaypoints(c.def, act)
+          act.isSleep || act.isDesk || act.isJoint
+            ? buildHomeWaypoints(c.def, act, c)
             : buildWaypoints(c.def, act);
         c.wpIdx = 0;
         c.distMoved = 0;
@@ -963,7 +1027,9 @@
         const dist = Math.sqrt(dx * dx + dy * dy) || 0.001;
         if (!a._cf) a._cf = {};
         if (!b._cf) b._cf = {};
-        if (dist < CHAR_MIN_SEP) {
+        const eitherNearSmoke = typeof nearSmoke === 'function' &&
+          (nearSmoke(a.pos.x, a.pos.y, 35) || nearSmoke(b.pos.x, b.pos.y, 35));
+        if (dist < CHAR_MIN_SEP && !eitherNearSmoke) {
           // Count how many frames this pair has been close
           const frames = (a._cf[j] = (a._cf[j] || 0) + 1);
           const push = Math.min(
