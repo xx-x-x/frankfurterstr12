@@ -828,6 +828,11 @@ body.crosshair {
   display: block;
   margin: 0 auto;
 }
+.fc-stalkable {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.fc-stalkable:hover { opacity: 0.75; }
 #fc-resident-name {
   font-family: "Unbounded", sans-serif;
   font-weight: 400;

@@ -423,14 +423,9 @@
             c.waitUntil = now + 600 + Math.random() * 400;
             c.waypoints.splice(c.wpIdx + 1, 0, makeApproachWp());
           } else {
-            // Claim door, open it; skip swing delay when near smoke
+            // Claim door and open it — character walks through without waiting
             doorOccupant[doorIdx] = c;
             setDoorState(doorIdx, true);
-            const smokyDoor = typeof nearSmoke === 'function' && nearSmoke(c.pos.x, c.pos.y, 40);
-            if (!smokyDoor) {
-              c.state = "waiting";
-              c.waitUntil = now + DOOR_OPEN_DELAY;
-            }
           }
         },
       };

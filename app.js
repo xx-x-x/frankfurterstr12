@@ -158,7 +158,7 @@ wrap.addEventListener('wheel', e => {
   e.preventDefault();
   const oldZoom = zoom;
   const factor = e.deltaY > 0 ? 0.9 : 1.1;
-  zoom = Math.min(8, Math.max(0.1, zoom * factor));
+  zoom = Math.min(40, Math.max(0.1, zoom * factor));
   // zoom toward cursor: keep SVG point under cursor fixed
   const svgX = vbX + e.clientX / oldZoom;
   const svgY = vbY + e.clientY / oldZoom;
@@ -166,8 +166,45 @@ wrap.addEventListener('wheel', e => {
   vbY = svgY - e.clientY / zoom;
   applyTransform();
 }, { passive: false });
-document.getElementById('btn-zoom-in').onclick  = () => { zoom = Math.min(8, zoom * 1.2); applyTransform(); };
+document.getElementById('btn-zoom-in').onclick  = () => { zoom = Math.min(40, zoom * 1.2); applyTransform(); };
 document.getElementById('btn-zoom-out').onclick = () => { zoom = Math.max(0.1, zoom / 1.2); applyTransform(); };
+
+// ── STALK MODE ────────────────────────────────────────────────
+let stalkTarget = null; // behaviorCharacters entry being followed
+let stalkRaf = null;
+
+function startStalk(homeRoom){
+  const chars = window.behaviorCharacters || [];
+  const c = chars.find(ch => ch.def.homeRoom === homeRoom);
+  if (!c) return;
+  stalkTarget = c;
+  focus.classList.remove('active'); // close card
+  if (stalkRaf) cancelAnimationFrame(stalkRaf);
+  const STALK_ZOOM = 12;
+  function follow(){
+    if (!stalkTarget) return;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    // Center view on character position
+    const tx = stalkTarget.pos.x - vw / (2 * STALK_ZOOM);
+    const ty = stalkTarget.pos.y - vh / (2 * STALK_ZOOM);
+    // Smoothly lerp viewBox toward target
+    vbX += (tx - vbX) * 0.08;
+    vbY += (ty - vbY) * 0.08;
+    zoom += (STALK_ZOOM - zoom) * 0.08;
+    applyTransform();
+    stalkRaf = requestAnimationFrame(follow);
+  }
+  stalkRaf = requestAnimationFrame(follow);
+}
+
+function stopStalk(){
+  stalkTarget = null;
+  if (stalkRaf){ cancelAnimationFrame(stalkRaf); stalkRaf = null; }
+}
+
+// Cancel stalk on manual interaction
+wrap.addEventListener('mousedown', () => stopStalk(), { capture: true });
+wrap.addEventListener('wheel', () => stopStalk(), { capture: true });
 
 // ── ROOM CARD ─────────────────────────────────────────────────
 function openRoom(room){
@@ -181,13 +218,14 @@ function openRoom(room){
     profile.style.display = '';
     plain.style.display   = 'none';
 
-    // avatar: photo or emoji
+    // avatar: photo or emoji — click to enter stalk mode
     const avatarEl = document.getElementById('fc-avatar');
     if (room.photo) {
-      avatarEl.innerHTML = `<img class="fc-photo" src="${room.photo}" alt="${room.resident}">`;
+      avatarEl.innerHTML = `<img class="fc-photo fc-stalkable" src="${room.photo}" alt="${room.resident}" title="Folgen">`;
     } else {
-      avatarEl.innerHTML = `<span class="fc-emoji-big">${room.emoji}</span>`;
+      avatarEl.innerHTML = `<span class="fc-emoji-big fc-stalkable" title="Folgen">${room.emoji}</span>`;
     }
+    avatarEl.querySelector('.fc-stalkable').onclick = () => startStalk(room.id);
 
     document.getElementById('fc-resident-name').textContent = room.resident;
 
