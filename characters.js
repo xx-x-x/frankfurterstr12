@@ -138,6 +138,7 @@ function renderCharacterParts(){
     baseHoleClip.setAttribute('id', baseHoleClipId);
     const holePathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     holePathEl.setAttribute('fill-rule', 'evenodd');
+    holePathEl.setAttribute('clip-rule', 'evenodd');
     // Outer rect covers the full image in group-local coords
     const rectD = `M ${ox},${oy} L ${ox+pw},${oy} L ${ox+pw},${oy+ph} L ${ox},${oy+ph} Z`;
     // Each polygon becomes a sub-path (hole) in the even-odd path
