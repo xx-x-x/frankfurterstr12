@@ -41,11 +41,11 @@ function fitRoomsInView(){
   applyTransform();
 }
 
-// Animate viewBox from current state to target over ~800ms
+// Animate viewBox from current state to target — gentle ease-out
 function animateToViewBox(toVbX, toVbY, toZoom, duration){
   const fromVbX = vbX, fromVbY = vbY, fromZoom = zoom;
   const start = performance.now();
-  function ease(t){ return t < 0.5 ? 2*t*t : -1+(4-2*t)*t; }
+  function ease(t){ return 1 - Math.pow(1 - t, 2); } // gentle ease-out
   function frame(now){
     const t = Math.min(1, (now - start) / duration);
     const e = ease(t);
@@ -82,28 +82,30 @@ function applyConfig(cfg) {
 window.addEventListener('load', () => {
   document.getElementById('grundriss-img').setAttribute('href', GRUNDRISS_IMG);
 
-  // Start fully zoomed out so the fly-in animation has somewhere to come from
   const vw = window.innerWidth, vh = window.innerHeight;
-  zoom = Math.min(vw / 1400, vh / 930) * 0.4;
-  vbX = 700 - vw / (2 * zoom);
-  vbY = 465 - vh / (2 * zoom);
-  applyTransform();
+
+  // Compute fit target once so we can start near it
+  function computeFit(){
+    const allPts = ROOMS.flatMap(r => r.points);
+    const minX = Math.min(...allPts.map(p => p.x));
+    const maxX = Math.max(...allPts.map(p => p.x));
+    const minY = Math.min(...allPts.map(p => p.y));
+    const maxY = Math.max(...allPts.map(p => p.y));
+    const margin = 80;
+    const z = Math.min((vw - margin * 2) / (maxX - minX), (vh - margin * 2) / (maxY - minY));
+    return { z, x: (minX + maxX) / 2 - vw / (2 * z), y: (minY + maxY) / 2 - vh / (2 * z) };
+  }
 
   const doStart = () => {
     renderAll();
-    setTimeout(() => {
-      // Compute fit target
-      const allPts = ROOMS.flatMap(r => r.points);
-      const minX = Math.min(...allPts.map(p => p.x));
-      const maxX = Math.max(...allPts.map(p => p.x));
-      const minY = Math.min(...allPts.map(p => p.y));
-      const maxY = Math.max(...allPts.map(p => p.y));
-      const margin = 80;
-      const toZoom = Math.min((vw - margin * 2) / (maxX - minX), (vh - margin * 2) / (maxY - minY));
-      const toVbX = (minX + maxX) / 2 - vw / (2 * toZoom);
-      const toVbY = (minY + maxY) / 2 - vh / (2 * toZoom);
-      animateToViewBox(toVbX, toVbY, toZoom, 2400);
-    }, 800);
+    const fit = computeFit();
+    // Start slightly top-left of target so the drift goes down-right, not top-left
+    zoom = fit.z * 0.82;
+    vbX = fit.x - 60 / zoom;
+    vbY = fit.y - 40 / zoom;
+    applyTransform();
+    // Animate immediately — gentle ease-out over 1.8s
+    animateToViewBox(fit.x, fit.y, fit.z, 1800);
   };
 
   // Load config file if present, then start
@@ -180,17 +182,17 @@ function startStalk(homeRoom){
   stalkTarget = c;
   focus.classList.remove('active'); // close card
   if (stalkRaf) cancelAnimationFrame(stalkRaf);
-  const STALK_ZOOM = 12;
+  const STALK_ZOOM = 7;
   function follow(){
     if (!stalkTarget) return;
     const vw = window.innerWidth, vh = window.innerHeight;
     // Center view on character position
     const tx = stalkTarget.pos.x - vw / (2 * STALK_ZOOM);
     const ty = stalkTarget.pos.y - vh / (2 * STALK_ZOOM);
-    // Smoothly lerp viewBox toward target
-    vbX += (tx - vbX) * 0.08;
-    vbY += (ty - vbY) * 0.08;
-    zoom += (STALK_ZOOM - zoom) * 0.08;
+    // Gentle lerp — smooth but not snappy
+    vbX += (tx - vbX) * 0.04;
+    vbY += (ty - vbY) * 0.04;
+    zoom += (STALK_ZOOM - zoom) * 0.04;
     applyTransform();
     stalkRaf = requestAnimationFrame(follow);
   }
