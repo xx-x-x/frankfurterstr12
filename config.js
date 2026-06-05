@@ -289,7 +289,9 @@ function renderWindows(){
     const g = ns('g');
     g.classList.add('deletable');
     if (!configMode) g.style.cursor = 'pointer';
-    g.addEventListener('click', () => {
+    g.addEventListener('mousedown', e => { if (!configMode) e.stopPropagation(); });
+    g.addEventListener('click', e => {
+      e.stopPropagation();
       if (configMode && activeTab === 'windows'){ WINDOWS.splice(i,1); renderWindows(); }
       else if (!configMode) { win.open = !win.open; renderWindows(); }
     });
@@ -301,8 +303,9 @@ function renderWindows(){
     const hit = ns('line');
     hit.setAttribute('x1', win.a.x); hit.setAttribute('y1', win.a.y);
     hit.setAttribute('x2', win.b.x); hit.setAttribute('y2', win.b.y);
-    hit.setAttribute('stroke', 'transparent');
-    hit.setAttribute('stroke-width', '10');
+    hit.setAttribute('stroke', 'rgba(0,0,0,0)');
+    hit.setAttribute('stroke-width', '14');
+    hit.style.pointerEvents = 'stroke';
     g.appendChild(hit);
 
     if (win.open && !configMode) {
