@@ -6,7 +6,7 @@
   // ── THE CODE ──────────────────────────────────────────────────
   // 10 emojis in order. User can type anything; we check the last
   // N chars of their input for this exact sequence.
-  const CODE = '🏠🔑🚲🔥💦🥷😈🌿💻🎵';
+  const CODE = '🔑🔑🔑🎵🎵🎵';
 
   // Skip gate if already unlocked in this session
   if (sessionStorage.getItem('pw_ok') === '1') return;
