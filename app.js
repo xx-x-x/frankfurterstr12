@@ -60,10 +60,16 @@ function animateToViewBox(toVbX, toVbY, toZoom, duration){
   }
   _viewboxAnimRaf = requestAnimationFrame(frame);
 }
+// Silently kill all running animation loops — does NOT start any new animation.
+// Call this on user interaction (drag/wheel) to hand back full control.
 function cancelAllAnimations(){
   if (_viewboxAnimRaf){ cancelAnimationFrame(_viewboxAnimRaf); _viewboxAnimRaf = null; }
-  if (window.stopThiefStalk) window.stopThiefStalk();
-  if (typeof stalkRaf !== 'undefined' && stalkRaf){ cancelAnimationFrame(stalkRaf); stalkRaf = null; stalkTarget = null; }
+  // Kill thief stalk without triggering the zoom-to-apartment animation
+  _thiefStalkActive = false;
+  if (_thiefStalkRaf){ cancelAnimationFrame(_thiefStalkRaf); _thiefStalkRaf = null; }
+  // Kill resident stalk
+  if (typeof stalkRaf !== 'undefined' && stalkRaf){ cancelAnimationFrame(stalkRaf); stalkRaf = null; }
+  if (typeof stalkTarget !== 'undefined') stalkTarget = null;
 }
 
 applyTransform();
