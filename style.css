@@ -987,14 +987,56 @@ body.crosshair {
   display: flex;
   gap: 6px;
 }
-.cm-ease-row{display:flex;gap:4px;flex-shrink:0}
-.cm-ease-btn{background:rgba(244,241,232,0.05);border:1px solid #3a3a36;color:#7a7060;font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.07em;padding:4px 8px;cursor:pointer;transition:background 0.12s;flex:1}
-.cm-ease-btn.active{border-color:#a0c890;color:#a0c890;background:rgba(122,154,106,0.1)}
-.cm-ease-btn:hover{background:rgba(244,241,232,0.1)}
-.cm-anim-row{display:flex;gap:6px;flex-shrink:0}
-.cm-anim-btn{background:rgba(244,241,232,0.05);border:1px solid #3a3a36;color:#7a7060;font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.08em;padding:5px 12px;cursor:pointer;transition:background 0.12s;flex:1}
-.cm-anim-btn.active{border-color:#60a0e0;color:#90c8f8;background:rgba(96,160,224,0.1)}
-.cm-anim-btn:hover{background:rgba(244,241,232,0.1)}
+.cm-ease-row {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.cm-ease-btn {
+  background: rgba(244, 241, 232, 0.05);
+  border: 1px solid #3a3a36;
+  color: #7a7060;
+  font-family: "DM Mono", monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.07em;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: background 0.12s;
+  flex: 1;
+}
+.cm-ease-btn.active {
+  border-color: #a0c890;
+  color: #a0c890;
+  background: rgba(122, 154, 106, 0.1);
+}
+.cm-ease-btn:hover {
+  background: rgba(244, 241, 232, 0.1);
+}
+.cm-anim-row {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.cm-anim-btn {
+  background: rgba(244, 241, 232, 0.05);
+  border: 1px solid #3a3a36;
+  color: #7a7060;
+  font-family: "DM Mono", monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: background 0.12s;
+  flex: 1;
+}
+.cm-anim-btn.active {
+  border-color: #60a0e0;
+  color: #90c8f8;
+  background: rgba(96, 160, 224, 0.1);
+}
+.cm-anim-btn:hover {
+  background: rgba(244, 241, 232, 0.1);
+}
 .cm-mode-btn {
   background: rgba(244, 241, 232, 0.05);
   border: 1px solid #3a3a36;
@@ -1410,7 +1452,4 @@ body.night .room-label-txt {
 }
 .clean-badge {
   pointer-events: none;
-}
-#hint.hidden {
-  opacity: 0;
 }

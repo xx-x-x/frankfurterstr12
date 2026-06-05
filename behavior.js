@@ -31,65 +31,6 @@
     }
   }
 
-  // ── FLOATING ACTIVITY EMOJI ───────────────────────────────────
-  // Spawns an emoji that rises along an S-curve (like drawing an 'S')
-  function spawnEmoji(x, y, emoji) {
-    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    g.setAttribute("transform", `translate(${x},${y})`);
-    g.setAttribute("pointer-events", "none");
-
-    const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    txt.setAttribute("text-anchor", "middle");
-    txt.setAttribute("font-size", "13");
-    txt.textContent = emoji;
-
-    // Pop-in scale: 0 → 1.4 → 1
-    const scAnim = document.createElementNS(
-      "http://www.w3.org/2000/svg",
-      "animateTransform",
-    );
-    scAnim.setAttribute("attributeName", "transform");
-    scAnim.setAttribute("type", "scale");
-    scAnim.setAttribute("values", "0;1.4;1;1");
-    scAnim.setAttribute("keyTimes", "0;0.18;0.35;1");
-    scAnim.setAttribute("dur", "2.3s");
-    scAnim.setAttribute("fill", "freeze");
-    txt.appendChild(scAnim);
-
-    // Fade: pop in, hold, dissolve
-    const fadeAnim = document.createElementNS(
-      "http://www.w3.org/2000/svg",
-      "animate",
-    );
-    fadeAnim.setAttribute("attributeName", "opacity");
-    fadeAnim.setAttribute("values", "0;1;1;0");
-    fadeAnim.setAttribute("keyTimes", "0;0.14;0.65;1");
-    fadeAnim.setAttribute("dur", "2.3s");
-    fadeAnim.setAttribute("fill", "remove");
-    txt.appendChild(fadeAnim);
-
-    g.appendChild(txt);
-
-    // S-curve upward motion: curves right then left like writing 'S'
-    const amp = 8,
-      rise = 34;
-    const pathD = `M 0 0 C ${amp} ${-rise * 0.28} ${-amp} ${-rise * 0.72} 0 ${-rise}`;
-    const motAnim = document.createElementNS(
-      "http://www.w3.org/2000/svg",
-      "animateMotion",
-    );
-    motAnim.setAttribute("path", pathD);
-    motAnim.setAttribute("dur", "2.3s");
-    motAnim.setAttribute("fill", "freeze");
-    motAnim.setAttribute("calcMode", "spline");
-    motAnim.setAttribute("keyTimes", "0;1");
-    motAnim.setAttribute("keySplines", "0.2 0 0.8 1");
-    g.appendChild(motAnim);
-
-    behaviorGrp.appendChild(g);
-    setTimeout(() => g.remove(), 2600);
-  }
-
   // ── DYNAMIC NAVIGATION ───────────────────────────────────────
   // Rooms any point belongs to, doors connect which rooms, BFS path finding.
   // No hardcoded positions — all derived from ROOMS / DOORS at runtime.
@@ -181,127 +122,78 @@
     zimmer1: [
       {
         id: "sleep",
-        destPos: { x: 302, y: 352 },
+        destPos: { x: 313.5, y: 320.0 },
         minMs: 9000,
         maxMs: 20000,
         weight: 2,
         isSleep: true,
       },
       {
-        id: "music",
-        destPos: { x: 360, y: 383 },
+        id: "desk",
+        destPos: { x: 378.5, y: 394.0 },
         minMs: 5000,
         maxMs: 12000,
         weight: 2,
-        isMusic: true,
+        isDesk: true,
       },
     ],
     zimmer2: [
       {
         id: "sleep",
-        destPos: { x: 415, y: 338 },
+        destPos: { x: 417.5, y: 296.0 },
         minMs: 9000,
         maxMs: 20000,
         weight: 2,
         isSleep: true,
       },
       {
-        id: "music",
-        destPos: { x: 448, y: 318 },
+        id: "desk",
+        destPos: { x: 456.5, y: 283.0 },
         minMs: 5000,
         maxMs: 12000,
         weight: 2,
-        isMusic: true,
+        isDesk: true,
       },
     ],
     zimmer3: [
       {
         id: "sleep",
-        destPos: { x: 510, y: 338 },
+        destPos: { x: 512.5, y: 296.0 },
         minMs: 9000,
         maxMs: 20000,
         weight: 2,
         isSleep: true,
       },
       {
-        id: "music",
-        destPos: { x: 542, y: 378 },
+        id: "desk",
+        destPos: { x: 558.5, y: 393.0 },
         minMs: 5000,
         maxMs: 12000,
         weight: 2,
-        isMusic: true,
+        isDesk: true,
       },
     ],
     zimmer4: [
       {
         id: "sleep",
-        destPos: { x: 638, y: 402 },
+        destPos: { x: 668.5, y: 400.0 },
         minMs: 9000,
         maxMs: 20000,
         weight: 2,
         isSleep: true,
       },
       {
-        id: "music",
-        destPos: { x: 638, y: 326 },
+        id: "desk",
+        destPos: { x: 660.5, y: 324.0 },
         minMs: 5000,
         maxMs: 12000,
         weight: 2,
-        isMusic: true,
+        isDesk: true,
       },
     ],
   };
 
-  const MUSIC_EMOJIS = ["🎵", "🎶", "🎸", "🎼", "🎵", "🎶"];
 
-  // ── ACTIVITIES ────────────────────────────────────────────────
-  const ACTIVITIES = [
-    {
-      id: "coffee",
-      destRoom: "kueche",
-      destPos: { x: 337, y: 522 },
-      emoji: "☕",
-      minMs: 3500,
-      maxMs: 7000,
-      weight: 3,
-    },
-    {
-      id: "tv",
-      destRoom: "zimmer5",
-      destPos: { x: 624, y: 515 },
-      emoji: "📺",
-      minMs: 7000,
-      maxMs: 15000,
-      weight: 3,
-    },
-    {
-      id: "bathroom",
-      destRoom: "bad",
-      destPos: { x: 292, y: 480 },
-      emoji: "🚿",
-      minMs: 2500,
-      maxMs: 5000,
-      weight: 2,
-    },
-    {
-      id: "coffee2",
-      destRoom: "kueche",
-      destPos: { x: 337, y: 522 },
-      emoji: "🍽️",
-      minMs: 4000,
-      maxMs: 8000,
-      weight: 2,
-    },
-    {
-      id: "chill",
-      destRoom: "zimmer5",
-      destPos: { x: 656, y: 514 },
-      emoji: "😌",
-      minMs: 5000,
-      maxMs: 10000,
-      weight: 2,
-    },
-  ];
 
   // ── CHARACTER DEFINITIONS ─────────────────────────────────────
   const CHAR_DEFS = [
@@ -326,6 +218,9 @@
     {
       id: "emil",
       emoji: "🧔",
+      image: "emil.png",
+      imgW: 20,
+      imgH: 15,
       homeRoom: "zimmer4",
       homePos: { x: 630, y: 390 },
     },
@@ -389,7 +284,7 @@
       x: activity.destPos.x,
       y: activity.destPos.y,
       onArrive(c, now) {
-        spawnEmoji(c.pos.x, c.pos.y - 7, activity.emoji);
+        spawnParticle(c.pos.x, c.pos.y - 7, activity.emoji);
         c.state = "waiting";
         c.waitUntil = now + dur;
         let t = 2300;
@@ -397,7 +292,7 @@
           const d = t;
           setTimeout(() => {
             if (c.state === "waiting")
-              spawnEmoji(c.pos.x, c.pos.y - 7, activity.emoji);
+              spawnParticle(c.pos.x, c.pos.y - 7, activity.emoji);
           }, d);
           t += 2000 + Math.random() * 600;
         }
@@ -432,20 +327,20 @@
       x: ex,
       y: ey,
       onArrive(c, now) {
-        const emoji = activity.isSleep ? "💤" : MUSIC_EMOJIS[0];
-        spawnEmoji(ex, ey - 7, emoji);
+        const DESK_EMOJIS = ["💻", "📖", "✏️", "📝", "💻", "📖"];
+        const firstEmoji = activity.isSleep ? "💤" : DESK_EMOJIS[0];
+        spawnParticle(ex, ey - 7, firstEmoji);
         c.state = "waiting";
         c.waitUntil = now + dur;
-        let t = 2200,
-          mi = 1;
+        let t = 2200, mi = 1;
         while (t < dur - 500) {
           const delay = t;
           const em = activity.isSleep
             ? "💤"
-            : MUSIC_EMOJIS[mi++ % MUSIC_EMOJIS.length];
+            : DESK_EMOJIS[mi++ % DESK_EMOJIS.length];
           const jx = (Math.random() - 0.5) * 10;
           setTimeout(() => {
-            if (c.state === "waiting") spawnEmoji(ex + jx, ey - 7, em);
+            if (c.state === "waiting") spawnParticle(ex + jx, ey - 7, em);
           }, delay);
           t += 2000 + Math.random() * 600;
         }
@@ -466,8 +361,7 @@
 
   // ── ACTIVITY PICKER ───────────────────────────────────────────
   function pickActivity(charDef) {
-    const homeOpts = HOME_ACTIVITIES[charDef.homeRoom] || [];
-    const all = [...ACTIVITIES, ...homeOpts];
+    const all = HOME_ACTIVITIES[charDef.homeRoom] || [];
     const total = all.reduce((s, a) => s + a.weight, 0);
     let r = Math.random() * total;
     for (const a of all) {
@@ -484,14 +378,26 @@
     CHAR_DEFS.forEach((def, i) => {
       let el = null;
       if (!def.noWalkEl) {
-        el = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        el.setAttribute("text-anchor", "middle");
-        el.setAttribute("font-size", "15");
-        el.setAttribute("x", def.homePos.x);
-        el.setAttribute("y", def.homePos.y + 5);
-        el.setAttribute("pointer-events", "none");
-        el.textContent = def.emoji;
-        el.style.filter = "drop-shadow(0 1px 3px rgba(0,0,0,0.35))";
+        if (def.image) {
+          const w = def.imgW, h = def.imgH;
+          el = document.createElementNS("http://www.w3.org/2000/svg", "image");
+          el.setAttribute("href", def.image);
+          el.setAttribute("width", w);
+          el.setAttribute("height", h);
+          el.setAttribute("x", def.homePos.x - w / 2);
+          el.setAttribute("y", def.homePos.y - h / 2);
+          el.setAttribute("pointer-events", "none");
+          el.style.filter = "drop-shadow(0 1px 3px rgba(0,0,0,0.35))";
+        } else {
+          el = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          el.setAttribute("text-anchor", "middle");
+          el.setAttribute("font-size", "15");
+          el.setAttribute("x", def.homePos.x);
+          el.setAttribute("y", def.homePos.y + 5);
+          el.setAttribute("pointer-events", "none");
+          el.textContent = def.emoji;
+          el.style.filter = "drop-shadow(0 1px 3px rgba(0,0,0,0.35))";
+        }
         behaviorGrp.appendChild(el);
       }
 
@@ -509,6 +415,17 @@
           performance.now() + 3000 + i * 5000 + Math.random() * 4000,
       });
     });
+  }
+
+  function setElPos(c, bob) {
+    if (c.def.image) {
+      const w = c.def.imgW, h = c.def.imgH;
+      c.el.setAttribute("x", (c.pos.x - w / 2).toFixed(1));
+      c.el.setAttribute("y", (c.pos.y - h / 2 + bob).toFixed(1));
+    } else {
+      c.el.setAttribute("x", c.pos.x.toFixed(1));
+      c.el.setAttribute("y", (c.pos.y + 5 + bob).toFixed(1));
+    }
   }
 
   // ── TICK ──────────────────────────────────────────────────────
@@ -530,7 +447,7 @@
         if (now < c.nextActivity) continue;
         const act = pickActivity(c.def);
         c.waypoints =
-          act.isSleep || act.isMusic
+          act.isSleep || act.isDesk
             ? buildHomeWaypoints(c.def, act)
             : buildWaypoints(c.def, act);
         c.wpIdx = 0;
@@ -560,10 +477,7 @@
           // arrived
           c.pos.x = target.x;
           c.pos.y = target.y;
-          if (c.el) {
-            c.el.setAttribute("x", c.pos.x.toFixed(1));
-            c.el.setAttribute("y", (c.pos.y + 5).toFixed(1));
-          }
+          if (c.el) setElPos(c, 0);
           if (target.onArrive && !target._done) {
             target._done = true;
             target.onArrive(c, now);
@@ -579,8 +493,7 @@
         // gentle vertical bob while walking
         if (c.el) {
           const bob = Math.sin(c.distMoved * 0.55) * 1.2;
-          c.el.setAttribute("x", c.pos.x.toFixed(1));
-          c.el.setAttribute("y", (c.pos.y + 5 + bob).toFixed(1));
+          setElPos(c, bob);
         }
       }
     }

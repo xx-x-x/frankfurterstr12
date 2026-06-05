@@ -14,22 +14,19 @@ const _particles  = [];           // live particles
 const _nextSpawn  = {};           // roomId → timestamp (ms) of next spawn
 let   _ptLastTime = null;
 
-function _spawnParticle(room) {
-  const c   = centroid(room.points);
-  const off = room.labelOffset || { x: 0, y: 0 };
-
+function spawnParticle(x, y, emoji) {
   const el = document.createElementNS('http://www.w3.org/2000/svg', 'text');
   el.setAttribute('text-anchor', 'middle');
   el.setAttribute('font-size', FONT_SIZE);
   el.setAttribute('pointer-events', 'none');
   el.setAttribute('user-select', 'none');
-  el.textContent = room.emoji;
+  el.textContent = emoji;
   particlesGrp.appendChild(el);
 
   _particles.push({
     el,
-    originX : c.x + off.x,
-    originY : c.y + off.y - 10,   // start slightly above centre label
+    originX : x,
+    originY : y,
     phase   : Math.random() * Math.PI * 2,
     age     : 0,
   });
@@ -41,14 +38,7 @@ function _tickParticles(now) {
   const dt = Math.min((now - _ptLastTime) / 1000, 0.1);
   _ptLastTime = now;
 
-  // ── spawn ────────────────────────────────────────────────────
-  ROOMS.forEach(room => {
-    if (!room.emoji || room.resident === '—' || room.points.length < 3) return;
-    if (!_nextSpawn[room.id] || now >= _nextSpawn[room.id]) {
-      _spawnParticle(room);
-      _nextSpawn[room.id] = now + (SPAWN_GAP_S + Math.random() * 0.6) * 1000;
-    }
-  });
+  // room-based spawning removed — particles are now driven by activities
 
   // ── update ───────────────────────────────────────────────────
   for (let i = _particles.length - 1; i >= 0; i--) {

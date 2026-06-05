@@ -23,7 +23,10 @@
       "Bash(curl -s -X POST http://localhost:3001/api/save -H 'Content-Type: application/json' -d '{\"doors\":[],\"windows\":[],\"furniture\":[],\"characterParts\":{}}')",
       "Bash(curl -s -X POST http://localhost:3001/api/save -H 'Content-Type: application/json' -d '{\"rooms\":[{\"id\":\"zimmer2\",\"points\":[{\"x\":400,\"y\":419},{\"x\":395,\"y\":269},{\"x\":478,\"y\":268},{\"x\":486,\"y\":419}],\"labelOffset\":{\"x\":5,\"y\":0}}],\"doors\":null,\"windows\":null,\"furniture\":null,\"characterParts\":null}')",
       "Bash(git add *)",
-      "Bash(git commit -m ' *)"
+      "Bash(git commit -m ' *)",
+      "Bash(python3 -c \"from PIL import Image; img=Image.open\\('/Users/alexandereschenbrenner/programming/frankfurterstr12/emil.png'\\); print\\(img.size\\)\")",
+      "Bash(sips -g pixelWidth -g pixelHeight /Users/alexandereschenbrenner/programming/frankfurterstr12/emil.png)",
+      "Bash(python3 -c ' *)"
     ]
   }
 }
