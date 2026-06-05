@@ -246,7 +246,7 @@
       },
       {
         id: "joint",
-        destPos: { x: 330.0, y: 370.0 },
+        destPos: { x: 332, y: 362 },
         minMs: 10000,
         maxMs: 18000,
         weight: 1,
@@ -272,7 +272,7 @@
       },
       {
         id: "joint",
-        destPos: { x: 430.0, y: 360.0 },
+        destPos: { x: 440, y: 347 },
         minMs: 10000,
         maxMs: 18000,
         weight: 1,
@@ -298,7 +298,7 @@
       },
       {
         id: "joint",
-        destPos: { x: 520.0, y: 355.0 },
+        destPos: { x: 530, y: 347 },
         minMs: 10000,
         maxMs: 18000,
         weight: 1,
@@ -332,7 +332,7 @@
       },
       {
         id: "joint",
-        destPos: { x: 650.0, y: 375.0 },
+        destPos: { x: 630, y: 390 },
         minMs: 10000,
         maxMs: 18000,
         weight: 1,
@@ -572,13 +572,13 @@
       y: ey,
       onArrive(c, now) {
         if (activity.isJoint) {
-          // 🌿 Joint rolling: first show the rolling emoji, then smoke fills the room
-          spawnParticle(ex, ey - 7, "🌿");
-          setTimeout(() => { if (c.state === "waiting") spawnParticle(ex, ey - 7, "🔥"); }, 800);
+          const jx = c.pos.x, jy = c.pos.y;
+          spawnParticle(jx, jy - 7, "🌿");
+          setTimeout(() => { if (c.state === "waiting") spawnParticle(jx, jy - 7, "🔥"); }, 800);
           setTimeout(() => {
             if (c.state === "waiting") {
-              spawnParticle(ex, ey - 7, "😮‍💨");
-              spawnSmokeActivity(ex, ey, dur - 2000);
+              spawnParticle(jx, jy - 7, "😮‍💨");
+              spawnSmokeActivity(jx, jy, c.def.homeRoom, dur - 2000);
             }
           }, 1600);
           c.state = "waiting";
