@@ -157,6 +157,8 @@ function renderRooms(){
 // ── RENDER DOORS ──────────────────────────────────────────────
 function renderDoors(){
   doorsGrp.innerHTML = '';
+  const doorFloorsGrp = document.getElementById('door-floors-group');
+  if (doorFloorsGrp) doorFloorsGrp.innerHTML = '';
 
   // Ensure a shared floor pattern exists for doorway fills
   const defs = svg.querySelector('defs');
@@ -210,7 +212,9 @@ function renderDoors(){
       ].join(' '));
       floorPoly.setAttribute('fill', 'url(#pat-door-floor)');
       floorPoly.setAttribute('pointer-events', 'none');
-      g.appendChild(floorPoly);
+      // render into separate group so characters draw above floor but below door panels
+      if (doorFloorsGrp) doorFloorsGrp.appendChild(floorPoly);
+      else g.appendChild(floorPoly);
     }
 
     if (configMode && activeTab === 'doors') {
@@ -491,13 +495,7 @@ document.getElementById('cp-delete-last-window').addEventListener('click', () =>
 // ── AUTO-SAVE ─────────────────────────────────────────────────
 let _saveTimer = null;
 function autoSave() {
-  // Always persist to localStorage immediately
-  try {
-    localStorage.setItem('wg-doors', JSON.stringify(DOORS));
-    localStorage.setItem('wg-windows', JSON.stringify(WINDOWS));
-  } catch(e) {}
-
-  // Also try server API (optional, may not be available)
+  // Persist via server API (use ⬆ Load config / 📋 Copy config in the panel to save/restore)
   clearTimeout(_saveTimer);
   _saveTimer = setTimeout(() => {
     const data = {
@@ -552,7 +550,14 @@ document.getElementById('cp-file-input').addEventListener('change', e => {
         if (r){ r.points = d.points; if (d.labelOffset) r.labelOffset = d.labelOffset; }
       });
       if (!Array.isArray(data)){
-        DOORS.length = 0; (data.doors || []).forEach(d => DOORS.push(d));
+        DOORS.length = 0; (data.doors || []).forEach(d => {
+          // migrate old configs: ensure flip is set correctly
+          if (d.flip === undefined) {
+            const key = `${d.hinge.x},${d.hinge.y}`;
+            if (['510,420','587,421','322,455','330,422'].includes(key)) d.flip = true;
+          }
+          DOORS.push(d);
+        });
         WINDOWS.length = 0; (data.windows || []).forEach(w => WINDOWS.push(w));
         if (data.furniture){ FURNITURE.length = 0; (data.furniture || []).forEach(f => FURNITURE.push(f)); }
         if (data.characterParts){ Object.keys(CHARACTER_PARTS).forEach(k => delete CHARACTER_PARTS[k]); Object.assign(CHARACTER_PARTS, data.characterParts); saveCharacterParts(); }

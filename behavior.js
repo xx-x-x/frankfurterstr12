@@ -17,13 +17,11 @@
     const g = doorsGrp.children[doorIdx];
     if (!g) return;
     const pg  = g.querySelector('.door-panel-g');
-    const arc = g.querySelector('.door-arc-path');
     const gap = g.querySelector('.door-gap');
     const { hinge: h, swing: s } = door;
     const openAng   = Math.atan2(s.y - h.y, s.x - h.x) * 180 / Math.PI;
-    const closedAng = openAng - 90;
+    const closedAng = door.flip ? openAng + 90 : openAng - 90;
     if (pg)  pg.style.transform = `rotate(${open ? openAng : closedAng}deg)`;
-    if (arc) arc.style.opacity  = open ? '1' : '0';
     // gap line = wall edge visible when door is open, hidden behind panel when closed
     // match the same logic as renderDoors() and the click handler
     if (gap) {

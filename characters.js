@@ -2,12 +2,10 @@
 // Part: { id, name, clipPoints, animType, anchorX, anchorY, rotateMin, rotateMax, pathPoints, speed }
 // clipPoints / anchor / pathPoints: 0-1 fractions of character image
 
-const CHARACTER_PARTS = (() => {
-  try { return JSON.parse(localStorage.getItem('characterParts') || '{}'); } catch(e) { return {}; }
-})();
+const CHARACTER_PARTS = {};
 
 function saveCharacterParts(){
-  localStorage.setItem('characterParts', JSON.stringify(CHARACTER_PARTS));
+  // no-op: character parts are persisted via the config save/load in the panel
 }
 
 // ── HELPERS ────────────────────────────────────────────────────

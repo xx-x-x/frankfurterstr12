@@ -351,9 +351,17 @@ const ROOMS = [
   }
 ];
 
-let DOORS = (() => {
-  try { const d = localStorage.getItem('wg-doors'); return d ? JSON.parse(d) : []; } catch(e) { return []; }
-})();
+let DOORS = [
+  { hinge: { x: 460, y: 423 }, swing: { x: 460, y: 397 } },
+  { hinge: { x: 510, y: 420 }, swing: { x: 534, y: 419 }, flip: true },
+  { hinge: { x: 587, y: 421 }, swing: { x: 608, y: 419 }, flip: true },
+  { hinge: { x: 538, y: 465 }, swing: { x: 538, y: 490 } },
+  { hinge: { x: 483, y: 467 }, swing: { x: 484, y: 495 } },
+  { hinge: { x: 367, y: 467 }, swing: { x: 368, y: 495 } },
+  { hinge: { x: 322, y: 455 }, swing: { x: 323, y: 432 }, flip: true },
+  { hinge: { x: 330, y: 422 }, swing: { x: 357, y: 421 }, flip: true },
+  { hinge: { x: 436, y: 465 }, swing: { x: 464, y: 465 } },
+];
 let WINDOWS = [
   { a: { x: 265, y: 362 }, b: { x: 266, y: 413 } },
   { a: { x: 421, y: 265 }, b: { x: 455, y: 264 } },
