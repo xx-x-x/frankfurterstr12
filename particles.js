@@ -19,6 +19,19 @@ const _particles     = [];   // normal emoji particles
 const _smoke         = [];   // smoke cloud particles (separate for O(n²) repulsion)
 let   _ptLastTime    = null;
 
+// Expose so behavior.js can check proximity to smoke
+window._smokeParticles = _smoke;
+
+// Returns true if position (x,y) is within `radius` SVG units of any active smoke cloud
+function nearSmoke(x, y, radius) {
+  const r2 = radius * radius;
+  for (let i = 0; i < _smoke.length; i++) {
+    const dx = _smoke[i].x - x, dy = _smoke[i].y - y;
+    if (dx * dx + dy * dy < r2) return true;
+  }
+  return false;
+}
+
 function _ptInPoly(pt, poly) {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {

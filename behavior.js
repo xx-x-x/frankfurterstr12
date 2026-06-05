@@ -401,11 +401,14 @@
             c.waitUntil = now + 600 + Math.random() * 400;
             c.waypoints.splice(c.wpIdx + 1, 0, makeApproachWp());
           } else {
-            // Claim door, open it, wait for swing
+            // Claim door, open it; skip swing delay when near smoke
             doorOccupant[doorIdx] = c;
             setDoorState(doorIdx, true);
-            c.state = "waiting";
-            c.waitUntil = now + DOOR_OPEN_DELAY;
+            const smokyDoor = typeof nearSmoke === 'function' && nearSmoke(c.pos.x, c.pos.y, 40);
+            if (!smokyDoor) {
+              c.state = "waiting";
+              c.waitUntil = now + DOOR_OPEN_DELAY;
+            }
           }
         },
       };
@@ -961,9 +964,9 @@
         const dist = Math.sqrt(dx * dx + dy * dy) || 0.001;
         if (!a._cf) a._cf = {};
         if (!b._cf) b._cf = {};
-        // smoke session — let people drift freely through each other
-        const eitherSmoking = a.currentActivity?.isJoint || b.currentActivity?.isJoint;
-        if (dist < CHAR_MIN_SEP && !eitherSmoking) {
+        const eitherNearSmoke = typeof nearSmoke === 'function' &&
+          (nearSmoke(a.pos.x, a.pos.y, 35) || nearSmoke(b.pos.x, b.pos.y, 35));
+        if (dist < CHAR_MIN_SEP && !eitherNearSmoke) {
           // Count how many frames this pair has been close
           const frames = (a._cf[j] = (a._cf[j] || 0) + 1);
           const push = Math.min((CHAR_MIN_SEP - dist) * 0.45, CHAR_MIN_SEP * 0.3);
