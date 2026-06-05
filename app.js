@@ -100,10 +100,10 @@ window.addEventListener('load', () => {
   const doStart = () => {
     renderAll();
     const fit = computeFit();
-    // Start fully zoomed out, camera centered on bottom-right — drifts to apartment
+    // Start zoomed out with trashcan centered, drift up to apartment
     zoom = Math.min(vw / 1400, vh / 930) * 0.95;
-    vbX = 1400 - vw / (2 * zoom);
-    vbY = 930 - vh / (2 * zoom);
+    vbX = 580 - vw / (2 * zoom);
+    vbY = 830 - vh / (2 * zoom);
     applyTransform();
     // Fade in, then animate
     svg.style.transition = 'opacity 0.25s ease';
