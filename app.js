@@ -42,10 +42,12 @@ function fitRoomsInView(){
 }
 
 // Animate viewBox from current state to target — gentle ease-out
+let _viewboxAnimRaf = null;
 function animateToViewBox(toVbX, toVbY, toZoom, duration){
+  if (_viewboxAnimRaf) { cancelAnimationFrame(_viewboxAnimRaf); _viewboxAnimRaf = null; }
   const fromVbX = vbX, fromVbY = vbY, fromZoom = zoom;
   const start = performance.now();
-  function ease(t){ return Math.pow(t, 1.4); } // gentle ease-in
+  function ease(t){ return Math.pow(t, 1.4); }
   function frame(now){
     const t = Math.min(1, (now - start) / duration);
     const e = ease(t);
@@ -53,9 +55,15 @@ function animateToViewBox(toVbX, toVbY, toZoom, duration){
     vbX  = fromVbX + (toVbX - fromVbX) * e;
     vbY  = fromVbY + (toVbY - fromVbY) * e;
     applyTransform();
-    if (t < 1) requestAnimationFrame(frame);
+    if (t < 1) _viewboxAnimRaf = requestAnimationFrame(frame);
+    else _viewboxAnimRaf = null;
   }
-  requestAnimationFrame(frame);
+  _viewboxAnimRaf = requestAnimationFrame(frame);
+}
+function cancelAllAnimations(){
+  if (_viewboxAnimRaf){ cancelAnimationFrame(_viewboxAnimRaf); _viewboxAnimRaf = null; }
+  if (window.stopThiefStalk) window.stopThiefStalk();
+  if (typeof stalkRaf !== 'undefined' && stalkRaf){ cancelAnimationFrame(stalkRaf); stalkRaf = null; stalkTarget = null; }
 }
 
 applyTransform();
@@ -160,7 +168,7 @@ function renderAll(){ renderRooms(); renderDoors(); renderWindows(); renderFurni
 // ── MAP DRAG ──────────────────────────────────────────────────
 wrap.addEventListener('mousedown', e => {
   if (configMode) return;
-  if (window.stopThiefStalk) window.stopThiefStalk();
+  cancelAllAnimations();
   dragging = true; dragMoved = false;
   startX = e.clientX; startY = e.clientY;
   startVbX = vbX; startVbY = vbY;
@@ -178,6 +186,7 @@ window.addEventListener('mouseup', () => {
 
 wrap.addEventListener('touchstart', e => {
   if (configMode) return;
+  cancelAllAnimations();
   const t = e.touches[0]; dragging = true;
   startX = t.clientX; startY = t.clientY;
   startVbX = vbX; startVbY = vbY;
@@ -193,6 +202,7 @@ window.addEventListener('touchend', () => { dragging = false; });
 
 wrap.addEventListener('wheel', e => {
   e.preventDefault();
+  cancelAllAnimations();
   const oldZoom = zoom;
   const factor = e.deltaY > 0 ? 0.9 : 1.1;
   zoom = Math.min(40, Math.max(0.1, zoom * factor));
