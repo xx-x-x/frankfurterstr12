@@ -100,10 +100,10 @@ window.addEventListener('load', () => {
   const doStart = () => {
     renderAll();
     const fit = computeFit();
-    // Start slightly top-left of target so the drift goes down-right
-    zoom = fit.z * 0.82;
-    vbX = fit.x - 60 / zoom;
-    vbY = fit.y - 40 / zoom;
+    // Start fully zoomed out (whole bg image visible), shifted slightly top-left
+    zoom = Math.min(vw / 1400, vh / 930) * 0.95;
+    vbX = (1400 / 2) - vw / (2 * zoom) - 30 / zoom;
+    vbY = (930 / 2) - vh / (2 * zoom) - 20 / zoom;
     applyTransform();
     // Fade in, then animate
     svg.style.transition = 'opacity 0.25s ease';
