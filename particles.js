@@ -68,9 +68,29 @@ function _nearOpenDoor(pt) {
   return false;
 }
 
-// Passable: inside a room OR near an open door gap
+// Midpoint of a window segment
+function _windowMid(win) {
+  return { x: (win.a.x + win.b.x) / 2, y: (win.a.y + win.b.y) / 2 };
+}
+
+const SMOKE_WIN_PULL_R  = 120; // attraction radius around open window (whole room)
+const SMOKE_WIN_PULL_F  = 90;  // powerful suction force
+const SMOKE_WIN_ESCAPE  = 10;  // remove smoke when within this distance of window
+
+// Returns true if pt is near an open window (lets smoke travel toward it)
+function _nearOpenWindow(pt) {
+  for (let i = 0; i < WINDOWS.length; i++) {
+    if (!WINDOWS[i].open) continue;
+    const m = _windowMid(WINDOWS[i]);
+    const dx = pt.x - m.x, dy = pt.y - m.y;
+    if (dx*dx + dy*dy < (SMOKE_WIN_ESCAPE + 4) * (SMOKE_WIN_ESCAPE + 4)) return true;
+  }
+  return false;
+}
+
+// Passable: inside a room OR near an open door gap OR near an open window
 function _canSmokeBe(pt) {
-  return _inAnyRoom(pt) || _nearOpenDoor(pt);
+  return _inAnyRoom(pt) || _nearOpenDoor(pt) || _nearOpenWindow(pt);
 }
 
 // ── NORMAL PARTICLE ───────────────────────────────────────────
@@ -132,6 +152,29 @@ function _tickSmoke(dt) {
         const f  = SMOKE_REPEL_F * (1 - d / SMOKE_REPEL_R) * dt / d;
         a.vx += dx * f;  a.vy += dy * f;
         b.vx -= dx * f;  b.vy -= dy * f;
+      }
+    }
+  }
+
+  // open windows suck smoke outward — pull toward midpoint and remove on escape
+  for (let wi = 0; wi < WINDOWS.length; wi++) {
+    const win = WINDOWS[wi];
+    if (!win.open) continue;
+    const m = _windowMid(win);
+    for (let i = _smoke.length - 1; i >= 0; i--) {
+      const p = _smoke[i];
+      const dx = m.x - p.x, dy = m.y - p.y;
+      const d2 = dx*dx + dy*dy;
+      if (d2 < SMOKE_WIN_ESCAPE * SMOKE_WIN_ESCAPE) {
+        if (p.el.isConnected) p.el.remove();
+        _smoke.splice(i, 1);
+        continue;
+      }
+      if (d2 < SMOKE_WIN_PULL_R * SMOKE_WIN_PULL_R) {
+        const d = Math.sqrt(d2);
+        const strength = SMOKE_WIN_PULL_F * (1 - d / SMOKE_WIN_PULL_R) * dt / d;
+        p.vx += dx * strength;
+        p.vy += dy * strength;
       }
     }
   }

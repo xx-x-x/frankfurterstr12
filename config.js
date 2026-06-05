@@ -288,19 +288,75 @@ function renderWindows(){
   WINDOWS.forEach((win, i) => {
     const g = ns('g');
     g.classList.add('deletable');
+    if (!configMode) g.style.cursor = 'pointer';
     g.addEventListener('click', () => {
       if (configMode && activeTab === 'windows'){ WINDOWS.splice(i,1); renderWindows(); }
+      else if (!configMode) { win.open = !win.open; renderWindows(); }
     });
-    const outer = ns('line');
-    outer.setAttribute('x1', win.a.x); outer.setAttribute('y1', win.a.y);
-    outer.setAttribute('x2', win.b.x); outer.setAttribute('y2', win.b.y);
-    outer.classList.add('window-line'); g.appendChild(outer);
 
     const dx = win.b.x - win.a.x, dy = win.b.y - win.a.y;
-    const inner = ns('line');
-    inner.setAttribute('x1', win.a.x + dx*0.1); inner.setAttribute('y1', win.a.y + dy*0.1);
-    inner.setAttribute('x2', win.b.x - dx*0.1); inner.setAttribute('y2', win.b.y - dy*0.1);
-    inner.classList.add('window-line-inner'); g.appendChild(inner);
+    const len = Math.sqrt(dx*dx + dy*dy);
+
+    // wide invisible hit area so it's easy to click
+    const hit = ns('line');
+    hit.setAttribute('x1', win.a.x); hit.setAttribute('y1', win.a.y);
+    hit.setAttribute('x2', win.b.x); hit.setAttribute('y2', win.b.y);
+    hit.setAttribute('stroke', 'transparent');
+    hit.setAttribute('stroke-width', '10');
+    g.appendChild(hit);
+
+    if (win.open && !configMode) {
+      // open: classic floor-plan casement symbol
+      // — outer frame line (brighter when open)
+      const frame = ns('line');
+      frame.setAttribute('x1', win.a.x); frame.setAttribute('y1', win.a.y);
+      frame.setAttribute('x2', win.b.x); frame.setAttribute('y2', win.b.y);
+      frame.classList.add('window-line', 'window-line--open'); g.appendChild(frame);
+
+      if (len > 0) {
+        const px = -dy/len, py = dx/len; // perpendicular unit vector
+
+        // detect which perp direction faces into a room
+        const mid = { x: (win.a.x+win.b.x)/2, y: (win.a.y+win.b.y)/2 };
+        const probe1 = { x: mid.x + px*6, y: mid.y + py*6 };
+        const probe2 = { x: mid.x - px*6, y: mid.y - py*6 };
+        const inward = (typeof _ptInPoly === 'function' && ROOMS.some(r => r.points.length>=3 && _ptInPoly(probe2, r.points))) ? -1 : 1;
+
+        const paneLen = len * 0.9; // open pane reaches nearly full window width
+
+        // draw open pane from each endpoint of the frame, going inward
+        // (both panes swing open inward — double casement)
+        [win.a, win.b].forEach((pt, idx) => {
+          const wallDir = idx === 0 ? 1 : -1; // a→b direction for the arc start
+          const tipX = pt.x + px * paneLen * inward;
+          const tipY = pt.y + py * paneLen * inward;
+
+          const pane = ns('line');
+          pane.setAttribute('x1', pt.x); pane.setAttribute('y1', pt.y);
+          pane.setAttribute('x2', tipX.toFixed(2)); pane.setAttribute('y2', tipY.toFixed(2));
+          pane.classList.add('window-pane-open'); g.appendChild(pane);
+
+          // sweep arc from wall (frame endpoint shifted along wall) to pane tip
+          const wallOff = Math.min(paneLen, len * 0.88);
+          const sx = pt.x + (dx/len) * wallOff * wallDir;
+          const sy = pt.y + (dy/len) * wallOff * wallDir;
+          const sweep = (inward * wallDir > 0) ? 1 : 0;
+          const arc = ns('path');
+          arc.setAttribute('d', `M ${sx.toFixed(2)} ${sy.toFixed(2)} A ${paneLen.toFixed(2)} ${paneLen.toFixed(2)} 0 0 ${sweep} ${tipX.toFixed(2)} ${tipY.toFixed(2)}`);
+          arc.classList.add('window-arc-open'); g.appendChild(arc);
+        });
+      }
+    } else {
+      const outer = ns('line');
+      outer.setAttribute('x1', win.a.x); outer.setAttribute('y1', win.a.y);
+      outer.setAttribute('x2', win.b.x); outer.setAttribute('y2', win.b.y);
+      outer.classList.add('window-line'); g.appendChild(outer);
+
+      const inner = ns('line');
+      inner.setAttribute('x1', win.a.x + dx*0.1); inner.setAttribute('y1', win.a.y + dy*0.1);
+      inner.setAttribute('x2', win.b.x - dx*0.1); inner.setAttribute('y2', win.b.y - dy*0.1);
+      inner.classList.add('window-line-inner'); g.appendChild(inner);
+    }
 
     winsGrp.appendChild(g);
   });
