@@ -1127,16 +1127,14 @@
 
   // ── INIT ──────────────────────────────────────────────────────
   window.addEventListener("load", () => {
-    setTimeout(() => {
-      // reset any doors left open from a previous session
-      DOORS.forEach((door, i) => {
-        if (door.open) setDoorState(i, false);
-      });
-      initActivitySlots(CROSS_ROOM_ACTIVITIES);
-      initCharacters();
-      if (typeof renderCharacterParts === "function") renderCharacterParts();
-      lastT = performance.now();
-      requestAnimationFrame(tick);
-    }, 3200);
+    // reset any doors left open from a previous session
+    DOORS.forEach((door, i) => {
+      if (door.open) setDoorState(i, false);
+    });
+    initActivitySlots(CROSS_ROOM_ACTIVITIES);
+    initCharacters();
+    if (typeof renderCharacterParts === "function") renderCharacterParts();
+    lastT = performance.now();
+    requestAnimationFrame(tick);
   });
 })();
