@@ -92,33 +92,6 @@ function _floatSymbols(symbols, fx, fy, fw){
 
 function renderCharacterParts(){
   document.querySelectorAll('.char-part-group').forEach(el => el.remove());
-
-  ROOMS.forEach(room => {
-    if (!room.resident || room.resident === '—') return;
-    if (!room.points || room.points.length < 3) return;
-
-    const prefix = _roomPrefix(room.id);
-    const bed    = FURNITURE.find(f => f.id === prefix + '-bett');
-    const desk   = FURNITURE.find(f => f.id === prefix + '-desk');
-
-    // zZZ above the bed
-    if (bed) {
-      residentsGrp.appendChild(_floatSymbols([
-        { char: 'z', dx: -3, delay: 0,   dur: 2.4, rise: 10 },
-        { char: 'Z', dx:  1, delay: 0.8, dur: 2.4, rise: 13 },
-        { char: 'Z', dx:  5, delay: 1.6, dur: 2.4, rise: 16 },
-      ], bed.x, bed.y, bed.w));
-    }
-
-    // ♪ ♩ above the desk
-    if (desk) {
-      residentsGrp.appendChild(_floatSymbols([
-        { char: '♪', dx: -3, delay: 0,   dur: 2.8, rise: 12 },
-        { char: '♫', dx:  3, delay: 0.9, dur: 2.8, rise: 15 },
-        { char: '♪', dx:  0, delay: 1.8, dur: 2.8, rise: 10 },
-      ], desk.x, desk.y, desk.w));
-    }
-  });
 }
 
 // ── PART EDITOR MODAL ──────────────────────────────────────────

@@ -3,55 +3,6 @@ const residentsGrp = document.getElementById('residents-group');
 
 function renderResidents(){
   residentsGrp.innerHTML = '';
-  ROOMS.forEach(room => {
-    if (!room.emoji || room.resident === '—') return;
-    if (room.points.length < 3) return;
-
-    const c = centroid(room.points);
-    const off = room.labelOffset || { x: 0, y: 0 };
-    const cx = c.x + off.x;
-    const cy = c.y + off.y - 18;
-
-    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    g.classList.add('resident-avatar');
-    g.setAttribute('data-resident-id', room.id);
-    g.style.cursor = 'pointer';
-
-    if (room.photo) {
-      const ph = 28;
-      const pw = Math.round(ph * 630 / 472);
-      const imgEl = document.createElementNS('http://www.w3.org/2000/svg', 'image');
-      imgEl.setAttribute('href', room.photo);
-      imgEl.setAttribute('width', pw);
-      imgEl.setAttribute('height', ph);
-      imgEl.setAttribute('x', cx - pw / 2);
-      imgEl.setAttribute('y', cy - ph / 2);
-      imgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-      imgEl.setAttribute('data-resident-img', room.id);
-      g.appendChild(imgEl);
-    } else {
-      // plain emoji, no bubble
-      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      txt.setAttribute('x', cx);
-      txt.setAttribute('y', cy + 6);
-      txt.setAttribute('text-anchor', 'middle');
-      txt.setAttribute('font-size', '18');
-      txt.setAttribute('pointer-events', 'none');
-      txt.textContent = room.emoji;
-      g.appendChild(txt);
-
-      // invisible hit area
-      const hit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      hit.setAttribute('cx', cx); hit.setAttribute('cy', cy);
-      hit.setAttribute('r', '12');
-      hit.setAttribute('fill', 'transparent');
-      g.appendChild(hit);
-    }
-
-    g.addEventListener('click', () => { if (!configMode) openRoom(room); });
-    residentsGrp.appendChild(g);
-  });
-  // overlay animated character parts on top
   if (typeof renderCharacterParts === 'function') renderCharacterParts();
 }
 

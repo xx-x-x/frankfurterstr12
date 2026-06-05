@@ -21,7 +21,9 @@
       "Bash(awk '{print $5, $9}')",
       "Bash(PORT=3001 node /Users/alexandereschenbrenner/programming/frankfurterstr12/server.js)",
       "Bash(curl -s -X POST http://localhost:3001/api/save -H 'Content-Type: application/json' -d '{\"doors\":[],\"windows\":[],\"furniture\":[],\"characterParts\":{}}')",
-      "Bash(curl -s -X POST http://localhost:3001/api/save -H 'Content-Type: application/json' -d '{\"rooms\":[{\"id\":\"zimmer2\",\"points\":[{\"x\":400,\"y\":419},{\"x\":395,\"y\":269},{\"x\":478,\"y\":268},{\"x\":486,\"y\":419}],\"labelOffset\":{\"x\":5,\"y\":0}}],\"doors\":null,\"windows\":null,\"furniture\":null,\"characterParts\":null}')"
+      "Bash(curl -s -X POST http://localhost:3001/api/save -H 'Content-Type: application/json' -d '{\"rooms\":[{\"id\":\"zimmer2\",\"points\":[{\"x\":400,\"y\":419},{\"x\":395,\"y\":269},{\"x\":478,\"y\":268},{\"x\":486,\"y\":419}],\"labelOffset\":{\"x\":5,\"y\":0}}],\"doors\":null,\"windows\":null,\"furniture\":null,\"characterParts\":null}')",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)"
     ]
   }
 }
