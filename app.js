@@ -47,7 +47,8 @@ function animateToViewBox(toVbX, toVbY, toZoom, duration){
   if (_viewboxAnimRaf) { cancelAnimationFrame(_viewboxAnimRaf); _viewboxAnimRaf = null; }
   const fromVbX = vbX, fromVbY = vbY, fromZoom = zoom;
   const start = performance.now();
-  function ease(t){ return Math.pow(t, 1.4); }
+  // smooth ease-in-out cubic — feels direct, no harsh acceleration
+  function ease(t){ return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
   function frame(now){
     const t = Math.min(1, (now - start) / duration);
     const e = ease(t);
@@ -130,7 +131,7 @@ window.addEventListener('load', () => {
 });
 
 // ── STALK MODE (follow bike thief) ────────────────────────────
-const THIEF_STALK_ZOOM = 7;
+const THIEF_STALK_ZOOM = 4.5;
 let _thiefStalkActive = false;
 let _thiefStalkRaf    = null;
 
@@ -142,8 +143,8 @@ window.startThiefStalk = function() {
     const p2 = window._getThiefPos && window._getThiefPos();
     if (!p2) { _thiefStalkRaf = requestAnimationFrame(follow); return; }
     const vw2 = window.innerWidth, vh2 = window.innerHeight;
-    vbX += (p2.x - vw2 / (2 * THIEF_STALK_ZOOM) - vbX) * 0.06;
-    vbY += (p2.y - vh2 / (2 * THIEF_STALK_ZOOM) - vbY) * 0.06;
+    vbX += (p2.x - vw2 / (2 * THIEF_STALK_ZOOM) - vbX) * 0.03;
+    vbY += (p2.y - vh2 / (2 * THIEF_STALK_ZOOM) - vbY) * 0.03;
     applyTransform();
     _thiefStalkRaf = requestAnimationFrame(follow);
   }
@@ -160,7 +161,7 @@ window.stopThiefStalk = function() {
   const minX = Math.min(...allPts.map(p => p.x)), maxX = Math.max(...allPts.map(p => p.x));
   const minY = Math.min(...allPts.map(p => p.y)), maxY = Math.max(...allPts.map(p => p.y));
   const z = Math.min((vw - 160) / (maxX - minX), (vh - 160) / (maxY - minY));
-  animateToViewBox((minX + maxX) / 2 - vw / (2 * z), (minY + maxY) / 2 - vh / (2 * z), z, 2200);
+  animateToViewBox((minX + maxX) / 2 - vw / (2 * z), (minY + maxY) / 2 - vh / (2 * z), z, 3200);
 };
 
 // ── COORDS ────────────────────────────────────────────────────
@@ -233,12 +234,12 @@ function startStalk(homeRoom){
   stalkTarget = c;
   focus.classList.remove('active');
   if (stalkRaf) cancelAnimationFrame(stalkRaf);
-  const STALK_ZOOM = 7;
+  const STALK_ZOOM = 4.5;
   const vw = window.innerWidth, vh = window.innerHeight;
   const tx = c.pos.x - vw / (2 * STALK_ZOOM);
   const ty = c.pos.y - vh / (2 * STALK_ZOOM);
   // Use same ease-in animation as the init zoom to get to the character
-  animateToViewBox(tx, ty, STALK_ZOOM, 1800);
+  animateToViewBox(tx, ty, STALK_ZOOM, 2800);
   // After animation settles, switch to gentle continuous tracking
   setTimeout(() => {
     function follow(){
@@ -252,7 +253,7 @@ function startStalk(homeRoom){
       stalkRaf = requestAnimationFrame(follow);
     }
     if (stalkTarget) stalkRaf = requestAnimationFrame(follow);
-  }, 1800);
+  }, 2800);
 }
 
 function stopStalk(){
