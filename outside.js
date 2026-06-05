@@ -124,8 +124,9 @@
   const THIEF_IMG_W   = 24;
   const THIEF_IMG_H   = Math.round(THIEF_IMG_W * 517 / 482); // ~26
 
-  let thiefChar    = null; // active thief object
-  let thiefRideGrp = null; // <g data-home-room="thief"> in behavior-group (image riding)
+  let thiefChar     = null;
+  let thiefRideGrp  = null;
+  let _thiefFirstTime = true; // first visit: close-spawn + stalk; after: full path, no stalk
 
   // Register fake "thief" room entry so the character parts editor shows him
   function _registerThiefRoom() {
@@ -169,18 +170,30 @@
     el.setAttribute('font-size', '15');
     el.setAttribute('pointer-events', 'none');
     el.textContent = '🥷';
-    el.setAttribute('x', GARAGE_RIGHT.x);
-    el.setAttribute('y', GARAGE_RIGHT.y + 5);
     charsGrp.appendChild(el);
 
-    // Start right next to the trash can — go straight to garage
-    const waypoints = [
-      { x: GARAGE_BEHIND.x, y: GARAGE_BEHIND.y, _isGarage: true },
-    ];
+    let startPos, waypoints;
+    if (_thiefFirstTime) {
+      // First visit: spawn right next to trash can, camera stalks
+      startPos = { x: GARAGE_RIGHT.x, y: GARAGE_RIGHT.y };
+      waypoints = [{ x: GARAGE_BEHIND.x, y: GARAGE_BEHIND.y, _isGarage: true }];
+    } else {
+      // Subsequent visits: full walk-in from off-screen right, no stalk
+      startPos = { x: 1460, y: STREET_Y };
+      waypoints = [
+        { x: BLDG_RIGHT,      y: STREET_Y          },
+        { x: BLDG_RIGHT,      y: BLDG_BOT           },
+        { x: GARAGE_RIGHT.x,  y: GARAGE_RIGHT.y     },
+        { x: GARAGE_BEHIND.x, y: GARAGE_BEHIND.y, _isGarage: true },
+      ];
+    }
+
+    el.setAttribute('x', startPos.x);
+    el.setAttribute('y', startPos.y + 5);
 
     thiefChar = {
       el,
-      pos: { x: GARAGE_RIGHT.x, y: GARAGE_RIGHT.y },
+      pos: { ...startPos },
       waypoints,
       wpIdx: 0,
       speed: 56,
@@ -190,13 +203,11 @@
       distMoved: 0,
     };
 
-    // Reveal the map now that the ninja is rendered
     const svgEl = document.getElementById('room-svg');
     if (svgEl) { svgEl.style.transition = 'opacity 0.2s'; svgEl.style.opacity = '1'; }
 
-    // Expose position for stalk mode and kick off follow
     window._getThiefPos = () => thiefChar ? thiefChar.pos : null;
-    if (window.startThiefStalk) window.startThiefStalk();
+    if (_thiefFirstTime && window.startThiefStalk) window.startThiefStalk();
   }
 
   // Bike emoji zIndex — between hind leg (0) and front body (100000)
@@ -231,8 +242,11 @@
     thiefRideGrp = _createThiefRideGroup(px, py);
     if (typeof renderCharacterParts === 'function') renderCharacterParts();
 
-    // After 1.5s of riding, zoom out to the apartment
-    setTimeout(() => { if (window.stopThiefStalk) window.stopThiefStalk(); }, 1500);
+    // First visit only: zoom out to apartment after 1.5s riding
+    if (_thiefFirstTime) {
+      _thiefFirstTime = false;
+      setTimeout(() => { if (window.stopThiefStalk) window.stopThiefStalk(); }, 1500);
+    }
 
     // Continue riding LEFT off screen
     t.waypoints = [{ x: -60, y: py }];
