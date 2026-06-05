@@ -392,7 +392,6 @@
           imgEl.setAttribute("x", -w / 2);
           imgEl.setAttribute("y", -h / 2);
           imgEl.classList.add("char-base-img");
-          imgEl.style.filter = "drop-shadow(0 1px 3px rgba(0,0,0,0.35))";
           el.appendChild(imgEl);
         } else {
           el = document.createElementNS("http://www.w3.org/2000/svg", "text");
