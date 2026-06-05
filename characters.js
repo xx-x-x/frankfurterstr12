@@ -2,7 +2,9 @@
 // Part: { id, name, clipPoints, animType, anchorX, anchorY, rotateMin, rotateMax, pathPoints, speed }
 // clipPoints / anchor / pathPoints: 0-1 fractions of character image
 
-const CHARACTER_PARTS = {};
+const CHARACTER_PARTS = {
+  "zimmer4": []
+};
 
 function saveCharacterParts(){
   // no-op: character parts are persisted via the config save/load in the panel

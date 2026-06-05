@@ -6,6 +6,8 @@ const ACTIVITY_LABELS = {
   bathroom: { emoji: '🚿', label: 'Duschen' },
   sleep:    { emoji: '💤', label: 'Schlafen' },
   desk:     { emoji: '💻', label: 'Am Schreibtisch' },
+  phone:    { emoji: '📱', label: 'Auf der Couch' },
+  dance:    { emoji: '💃', label: 'Tanzen' },
 };
 
 function activityDisplayName(act) {
@@ -27,68 +29,110 @@ function buildQueueSection(room, card) {
   const section = document.createElement('div');
   section.className = 'rc-act-section';
 
-  // current activity status
-  const statusRow = document.createElement('div');
-  statusRow.className = 'rc-act-status';
-  function refreshStatus() {
-    const cur = c.currentActivity;
-    const isIdle = c.state === 'idle';
-    statusRow.innerHTML = cur
-      ? `<span class="rc-act-dot busy"></span><span class="rc-act-now">${activityDisplayName(cur)}</span>`
-      : `<span class="rc-act-dot idle"></span><span class="rc-act-now">wartet…</span>`;
-  }
-  refreshStatus();
+  const btnRow = document.createElement('div');
+  btnRow.className = 'rc-act-btn-row';
 
-  // queue list
   const queueList = document.createElement('div');
   queueList.className = 'rc-queue-list';
+
+  // Current-activity chip — shows a progress bar, click to cancel
+  const curChip = document.createElement('span');
+  curChip.className = 'rc-queue-chip rc-queue-chip--current';
+  curChip.style.display = 'none';
+  curChip.title = 'click to cancel';
+  curChip.addEventListener('click', e => {
+    e.stopPropagation();
+    if (window.cancelCharActivity) window.cancelCharActivity(room.id);
+  });
+  queueList.appendChild(curChip);
+
   function refreshQueue() {
-    queueList.innerHTML = '';
-    c.activityQueue.forEach((act, idx) => {
-      const item = document.createElement('div');
-      item.className = 'rc-queue-item';
-      item.innerHTML = `<span class="rc-queue-num">${idx + 1}</span><span class="rc-queue-name">${activityDisplayName(act)}</span><button class="rc-queue-rm" data-idx="${idx}">✕</button>`;
-      item.querySelector('.rc-queue-rm').addEventListener('click', e => {
-        e.stopPropagation();
-        c.activityQueue.splice(idx, 1);
-        refreshQueue();
+    // Update current-activity chip
+    const cur = c.currentActivity;
+    if (cur) {
+      const lbl = ACTIVITY_LABELS[cur.id];
+      curChip.dataset.emoji = lbl ? lbl.emoji : cur.id;
+      curChip.style.display = '';
+
+      const now = performance.now();
+      let pct = 0;
+      if (c._actWaitStart && c._actWaitEnd) {
+        // Doing phase: fill from 50→100%
+        const doing = Math.min(1, (now - c._actWaitStart) / (c._actWaitEnd - c._actWaitStart));
+        pct = 50 + doing * 50;
+      } else if (c.state === 'moving') {
+        // Walking phase: pulse between 5–45%
+        pct = 5 + 40 * (0.5 + 0.5 * Math.sin(now / 400));
+      }
+      curChip.style.setProperty('--progress', `${pct.toFixed(1)}%`);
+    } else {
+      curChip.style.display = 'none';
+    }
+
+    // Queue chips — rebuild only if count changed (avoids flicker)
+    const existing = queueList.querySelectorAll('.rc-queue-chip:not(.rc-queue-chip--current)');
+    if (existing.length !== c.activityQueue.length) {
+      existing.forEach(el => el.remove());
+      c.activityQueue.forEach((act, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'rc-queue-chip';
+        const lbl = ACTIVITY_LABELS[act.id];
+        chip.textContent = lbl ? lbl.emoji : act.id;
+        chip.title = (lbl ? lbl.label : act.id) + ' — click to remove';
+        chip.addEventListener('click', e => {
+          e.stopPropagation();
+          c.activityQueue.splice(idx, 1);
+          refreshQueue();
+        });
+        queueList.appendChild(chip);
       });
-      queueList.appendChild(item);
-    });
+    }
   }
   refreshQueue();
 
-  // add row
-  const addRow = document.createElement('div');
-  addRow.className = 'rc-act-add-row';
-  const sel = document.createElement('select');
-  sel.className = 'rc-act-select';
-  sel.innerHTML = `<option value="">Aktivität…</option>` +
-    avail.map(a => `<option value="${a.id}">${activityDisplayName(a)}</option>`).join('');
+  // Live update loop while overlay is open
+  let _rafId = null;
+  function startRefreshLoop() {
+    function loop() {
+      refreshQueue();
+      _rafId = requestAnimationFrame(loop);
+    }
+    _rafId = requestAnimationFrame(loop);
+  }
+  function stopRefreshLoop() {
+    if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }
+  }
+  // Attach to overlay visibility
+  const _obs = new MutationObserver(() => {
+    if (residentsOverlay.classList.contains('active')) startRefreshLoop();
+    else stopRefreshLoop();
+  });
+  _obs.observe(residentsOverlay, { attributes: true, attributeFilter: ['class'] });
+  if (residentsOverlay.classList.contains('active')) startRefreshLoop();
 
-  const addBtn = document.createElement('button');
-  addBtn.className = 'rc-act-add-btn';
-  addBtn.textContent = '+';
-  addBtn.addEventListener('click', e => {
-    e.stopPropagation();
-    const id = sel.value;
-    if (!id) return;
-    const act = avail.find(a => a.id === id);
-    if (!act) return;
-    c.activityQueue.push(act);
-    // if idle and waiting, make them start sooner
-    if (c.state === 'idle') c.nextActivity = Math.min(c.nextActivity, performance.now() + 800);
-    sel.value = '';
-    refreshQueue();
-    refreshStatus();
+  // Activity buttons — normal ones queue, sleep (💤) teleports immediately
+  avail.forEach(act => {
+    const lbl = ACTIVITY_LABELS[act.id];
+    const btn = document.createElement('button');
+    btn.className = 'rc-act-emoji-btn';
+    btn.textContent = lbl ? lbl.emoji : act.id;
+    btn.title = lbl ? lbl.label : act.id;
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (act.isSleep) {
+        // teleport immediately, queue untouched
+        if (window.teleportCharHome) window.teleportCharHome(room.id);
+      } else {
+        c.activityQueue.push(act);
+        if (c.state === 'idle') c.nextActivity = Math.min(c.nextActivity, performance.now() + 800);
+        refreshQueue();
+      }
+    });
+    btnRow.appendChild(btn);
   });
 
-  addRow.appendChild(sel);
-  addRow.appendChild(addBtn);
-
-  section.appendChild(statusRow);
+  section.appendChild(btnRow);
   section.appendChild(queueList);
-  section.appendChild(addRow);
   card.appendChild(section);
 }
 
@@ -104,62 +148,32 @@ function renderResidents(){
 const residentsOverlay = document.getElementById('residents-overlay');
 const residentsGrid    = document.getElementById('residents-grid');
 
-function buildResidentsGrid(){
+const CORNER_ORDER = ['tl', 'tr', 'bl', 'br'];
+
+function buildResidentsGrid() {
   residentsGrid.innerHTML = '';
-  ROOMS.filter(r => r.emoji && r.resident !== '—').forEach(room => {
+  const rooms = ROOMS.filter(r => r.emoji && r.resident !== '—');
+  rooms.forEach((room, idx) => {
     const card = document.createElement('div');
     card.className = 'rc-card';
+    card.dataset.corner = CORNER_ORDER[idx] || 'tl';
 
     const avatar = room.photo
-      ? `<img class="rc-photo" src="${room.photo}" alt="${room.resident}">`
-      : `<div class="rc-emoji">${room.emoji}</div>`;
+      ? `<img class="rc-photo-sm" src="${room.photo}" alt="${room.resident}">`
+      : `<span class="rc-emoji-sm">${room.emoji}</span>`;
 
-    const tagsHtml = (room.tags || [])
-      .map(t => `<span class="rc-tag">${t}</span>`).join('');
-
-    const linksHtml = room.links ? Object.entries(room.links).map(([type, url]) =>
-      `<a class="rc-link rc-link-${type}" href="${url}" target="_blank" rel="noopener">
-        ${ type === 'soundcloud' ? '☁ SoundCloud' : url }
-      </a>`
-    ).join('') : '';
-
-    card.innerHTML = `
-      ${avatar}
-      <div class="rc-name">${room.resident}</div>
-      <div class="rc-room">Zimmer ${room.num}</div>
-      ${tagsHtml ? `<div class="rc-tags">${tagsHtml}</div>` : ''}
-      ${linksHtml ? `<div class="rc-links">${linksHtml}</div>` : ''}
-    `;
+    card.innerHTML = `<div class="rc-head">${avatar}<span class="rc-name">${room.resident}</span></div>`;
 
     buildQueueSection(room, card);
-
-    // navigate on card click (but not link clicks or activity controls)
-    card.addEventListener('click', e => {
-      if (e.target.closest('.rc-link')) return;
-      if (e.target.closest('.rc-act-section')) return;
-      residentsOverlay.classList.remove('active');
-      const c = centroid(room.points);
-      const mapW = document.getElementById('map').offsetWidth  || 1400;
-      const mapH = document.getElementById('map').offsetHeight || 930;
-      posX = (mapW/2 - c.x) * scale;
-      posY = (mapH/2 - c.y) * scale;
-      applyTransform(true);
-      setTimeout(() => openRoom(room), 350);
-    });
     residentsGrid.appendChild(card);
   });
 }
 
 document.getElementById('residents-btn').addEventListener('click', () => {
-  buildResidentsGrid();
-  residentsOverlay.classList.add('active');
-  focus.classList.remove('active');
-});
-
-document.getElementById('residents-close').addEventListener('click', () => {
-  residentsOverlay.classList.remove('active');
-});
-
-residentsOverlay.addEventListener('click', e => {
-  if (e.target === residentsOverlay) residentsOverlay.classList.remove('active');
+  if (residentsOverlay.classList.contains('active')) {
+    residentsOverlay.classList.remove('active');
+  } else {
+    buildResidentsGrid();
+    residentsOverlay.classList.add('active');
+  }
 });
