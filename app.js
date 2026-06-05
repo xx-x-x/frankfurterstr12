@@ -183,23 +183,28 @@ function startStalk(homeRoom){
   const c = chars.find(ch => ch.def.homeRoom === homeRoom);
   if (!c) return;
   stalkTarget = c;
-  focus.classList.remove('active'); // close card
+  focus.classList.remove('active');
   if (stalkRaf) cancelAnimationFrame(stalkRaf);
   const STALK_ZOOM = 7;
-  function follow(){
-    if (!stalkTarget) return;
-    const vw = window.innerWidth, vh = window.innerHeight;
-    // Center view on character position
-    const tx = stalkTarget.pos.x - vw / (2 * STALK_ZOOM);
-    const ty = stalkTarget.pos.y - vh / (2 * STALK_ZOOM);
-    // Gentle lerp — smooth but not snappy
-    vbX += (tx - vbX) * 0.04;
-    vbY += (ty - vbY) * 0.04;
-    zoom += (STALK_ZOOM - zoom) * 0.04;
-    applyTransform();
-    stalkRaf = requestAnimationFrame(follow);
-  }
-  stalkRaf = requestAnimationFrame(follow);
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const tx = c.pos.x - vw / (2 * STALK_ZOOM);
+  const ty = c.pos.y - vh / (2 * STALK_ZOOM);
+  // Use same ease-in animation as the init zoom to get to the character
+  animateToViewBox(tx, ty, STALK_ZOOM, 1800);
+  // After animation settles, switch to gentle continuous tracking
+  setTimeout(() => {
+    function follow(){
+      if (!stalkTarget) return;
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const tx = stalkTarget.pos.x - vw / (2 * STALK_ZOOM);
+      const ty = stalkTarget.pos.y - vh / (2 * STALK_ZOOM);
+      vbX += (tx - vbX) * 0.015;
+      vbY += (ty - vbY) * 0.015;
+      applyTransform();
+      stalkRaf = requestAnimationFrame(follow);
+    }
+    if (stalkTarget) stalkRaf = requestAnimationFrame(follow);
+  }, 1800);
 }
 
 function stopStalk(){
